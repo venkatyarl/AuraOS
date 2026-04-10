@@ -1,0 +1,46 @@
+# AuraOS Dev Node — interactive login via SSH
+# Extends the production image with SSH + dev tools
+# Usage: ssh aura@localhost -p 2222  (password: aura)
+
+FROM auraos:latest AS dev
+
+USER root
+
+RUN mkdir -p /var/log && touch /var/log/aura-fabric-hub.log \
+    /var/log/aura-fabric-daemon.log /var/log/aura-session.log \
+    /var/log/aura-init.log && chmod 666 /var/log/aura-*.log
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openssh-server \
+    sudo \
+    htop \
+    less \
+    jq \
+    && rm -rf /var/lib/apt/lists/*
+
+# SSH setup
+RUN mkdir /var/run/sshd && \
+    echo 'aura:aura' | chpasswd && \
+    echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers && \
+    usermod -aG sudo aura && \
+    # Allow password auth
+    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config && \
+    sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config && \
+    # Generate host keys
+    ssh-keygen -A
+
+# AuraOS welcome banner for SSH login
+COPY docker/motd.txt /etc/motd
+RUN echo 'PrintMotd yes' >> /etc/ssh/sshd_config && \
+    echo 'PrintLastLog no' >> /etc/ssh/sshd_config
+
+# Startup script — launches all AuraOS services then sshd
+COPY docker/start.sh /opt/auraos/bin/start.sh
+RUN chmod +x /opt/auraos/bin/start.sh
+
+# Shell profile for the aura user
+COPY docker/aura-profile.sh /etc/profile.d/auraos.sh
+
+EXPOSE 22 51900
+
+CMD ["/opt/auraos/bin/start.sh"]

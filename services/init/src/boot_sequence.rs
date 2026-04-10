@@ -1,10 +1,12 @@
 //! AuraOS boot sequence — defines which services start in which order
 //!
-//! Phase 1 (Ubuntu): these run as userspace daemons alongside systemd
+//! Phase 1 (Ubuntu/Docker): these run as userspace daemons alongside systemd/sshd
 //! Phase 2+: this becomes PID 1, systemd is gone
 
 use crate::service::{ServiceConfig, RestartPolicy, BootPhase};
 use crate::supervisor::Supervisor;
+
+const BIN: &str = "/opt/auraos/bin";
 
 /// The canonical AuraOS boot sequence
 pub struct BootSequence;
@@ -15,17 +17,18 @@ impl BootSequence {
         let mut sup = Supervisor::new();
 
         // ── Phase 1: Filesystem ───────────────────────────────────────────────
+        // aurafs requires FUSE — not critical in Docker (no /dev/fuse), skipped gracefully
         sup.register(ServiceConfig {
             name: "aurafs".to_string(),
             description: "AuraOS DEFS filesystem (FUSE)".to_string(),
-            exec: "/usr/local/bin/aurafs".to_string(),
+            exec: format!("{BIN}/aurafs"),
             args: vec!["/aurafs".to_string(), "--store".to_string(), "/var/lib/aurafs".to_string()],
             env: Default::default(),
             depends_on: vec![],
             work_dir: None,
-            restart: RestartPolicy::Always,
-            startup_timeout_secs: 15,
-            critical: true,
+            restart: RestartPolicy::OnFailure,
+            startup_timeout_secs: 10,
+            critical: false,   // non-critical: Docker has no FUSE, real node has it
             phase: BootPhase::Filesystem,
         });
 
@@ -33,12 +36,12 @@ impl BootSequence {
         sup.register(ServiceConfig {
             name: "aura-network".to_string(),
             description: "AuraOS network service".to_string(),
-            exec: "/usr/local/bin/aura-network".to_string(),
+            exec: format!("{BIN}/aura-network"),
             args: vec![],
             env: Default::default(),
-            depends_on: vec!["aurafs".to_string()],
+            depends_on: vec![],
             work_dir: None,
-            restart: RestartPolicy::Always,
+            restart: RestartPolicy::OnFailure,
             startup_timeout_secs: 10,
             critical: false,
             phase: BootPhase::Network,
@@ -48,24 +51,10 @@ impl BootSequence {
         sup.register(ServiceConfig {
             name: "aura-session".to_string(),
             description: "AuraOS session manager".to_string(),
-            exec: "/usr/local/bin/aura-session".to_string(),
+            exec: format!("{BIN}/aura-session"),
             args: vec![],
             env: Default::default(),
-            depends_on: vec!["aurafs".to_string()],
-            work_dir: None,
-            restart: RestartPolicy::Always,
-            startup_timeout_secs: 10,
-            critical: true,
-            phase: BootPhase::Core,
-        });
-
-        sup.register(ServiceConfig {
-            name: "aura-user".to_string(),
-            description: "AuraOS user manager".to_string(),
-            exec: "/usr/local/bin/aura-user".to_string(),
-            args: vec![],
-            env: Default::default(),
-            depends_on: vec!["aurafs".to_string(), "aura-session".to_string()],
+            depends_on: vec![],
             work_dir: None,
             restart: RestartPolicy::Always,
             startup_timeout_secs: 10,
@@ -76,11 +65,11 @@ impl BootSequence {
         // ── Phase 4: Services ─────────────────────────────────────────────────
         sup.register(ServiceConfig {
             name: "aura-companion".to_string(),
-            description: "AuraOS AI companion (on-device LLM)".to_string(),
-            exec: "/usr/local/bin/aura-companion".to_string(),
-            args: vec![],
+            description: "AuraOS AI companion".to_string(),
+            exec: format!("{BIN}/aura-companion"),
+            args: vec!["--agent".to_string()],
             env: Default::default(),
-            depends_on: vec!["aura-session".to_string(), "aura-network".to_string()],
+            depends_on: vec!["aura-session".to_string()],
             work_dir: None,
             restart: RestartPolicy::OnFailure,
             startup_timeout_secs: 30,
@@ -89,66 +78,31 @@ impl BootSequence {
         });
 
         sup.register(ServiceConfig {
-            name: "aura-fabric".to_string(),
-            description: "AuraOS Fabric hub discovery & routing".to_string(),
-            exec: "/usr/local/bin/aura-fabric".to_string(),
+            name: "aura-fabric-hub".to_string(),
+            description: "AuraOS Fabric hub server".to_string(),
+            exec: format!("{BIN}/aura-fabric-hub"),
             args: vec![],
             env: Default::default(),
-            depends_on: vec!["aura-network".to_string()],
-            work_dir: None,
-            restart: RestartPolicy::OnFailure,
-            startup_timeout_secs: 10,
-            critical: false,
-            phase: BootPhase::Services,
-        });
-
-        sup.register(ServiceConfig {
-            name: "aura-audio".to_string(),
-            description: "AuraOS audio intelligence service".to_string(),
-            exec: "/usr/local/bin/aura-audio".to_string(),
-            args: vec![],
-            env: Default::default(),
-            depends_on: vec!["aura-session".to_string()],
-            work_dir: None,
-            restart: RestartPolicy::OnFailure,
-            startup_timeout_secs: 10,
-            critical: false,
-            phase: BootPhase::Services,
-        });
-
-        sup.register(ServiceConfig {
-            name: "aura-vision".to_string(),
-            description: "AuraOS vision service (face recognition, gestures)".to_string(),
-            exec: "/usr/local/bin/aura-vision".to_string(),
-            args: vec![],
-            env: Default::default(),
-            depends_on: vec!["aura-session".to_string()],
-            work_dir: None,
-            restart: RestartPolicy::OnFailure,
-            startup_timeout_secs: 10,
-            critical: false,
-            phase: BootPhase::Services,
-        });
-
-        // ── Phase 5: UI ───────────────────────────────────────────────────────
-        sup.register(ServiceConfig {
-            name: "aura-compositor".to_string(),
-            description: "AuraOS surface compositor (replaces GNOME)".to_string(),
-            exec: "/usr/local/bin/aura-compositor".to_string(),
-            args: vec![],
-            env: std::collections::HashMap::from([
-                ("WAYLAND_DISPLAY".to_string(), "wayland-1".to_string()),
-            ]),
-            depends_on: vec![
-                "aura-session".to_string(),
-                "aura-user".to_string(),
-                "aura-companion".to_string(),
-            ],
+            depends_on: vec![],
             work_dir: None,
             restart: RestartPolicy::Always,
-            startup_timeout_secs: 15,
-            critical: true,
-            phase: BootPhase::Ui,
+            startup_timeout_secs: 10,
+            critical: false,
+            phase: BootPhase::Services,
+        });
+
+        sup.register(ServiceConfig {
+            name: "aura-fabric-daemon".to_string(),
+            description: "AuraOS Fabric discovery daemon".to_string(),
+            exec: format!("{BIN}/aura-fabric-daemon"),
+            args: vec![],
+            env: Default::default(),
+            depends_on: vec![],
+            work_dir: None,
+            restart: RestartPolicy::OnFailure,
+            startup_timeout_secs: 10,
+            critical: false,
+            phase: BootPhase::Services,
         });
 
         sup

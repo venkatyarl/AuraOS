@@ -1,0 +1,21 @@
+
+  █████╗ ██╗   ██╗██████╗  █████╗  ██████╗ ███████╗
+ ██╔══██╗██║   ██║██╔══██╗██╔══██╗██╔═══██╗██╔════╝
+ ███████║██║   ██║██████╔╝███████║██║   ██║███████╗
+ ██╔══██║██║   ██║██╔══██╗██╔══██║██║   ██║╚════██║
+ ██║  ██║╚██████╔╝██║  ██║██║  ██║╚██████╔╝███████║
+ ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝
+
+  AuraOS v0.1.0 — AI-native OS for the agent era
+  Phase 1: Ubuntu base with AuraOS services
+
+  Quick start:
+    aura-companion          — talk to the AI companion
+    aura-install list       — show installed bundles
+    aura-install info <id>  — bundle details
+    aura-status             — show running services
+    logs <service>          — tail a service log
+
+  Services: aura-fabric-hub  aura-session  aura-init
+  Fabric:   port 51900 (hub)
+

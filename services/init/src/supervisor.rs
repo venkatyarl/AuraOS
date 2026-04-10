@@ -79,7 +79,19 @@ impl Supervisor {
 
         if let Some(svc) = self.services.get_mut(name) {
             if !svc.state.is_running() {
-                svc.start()?;
+                let critical = svc.config.critical;
+                match svc.start() {
+                    Ok(_) => {}
+                    Err(e) if critical => {
+                        return Err(e);
+                    }
+                    Err(e) => {
+                        log::warn!(
+                            "Non-critical service '{}' failed to start (skipping): {}",
+                            name, e
+                        );
+                    }
+                }
             }
         }
 
