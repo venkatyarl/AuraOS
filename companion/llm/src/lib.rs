@@ -1,43 +1,64 @@
 //! AuraOS AI Companion — LLM Runtime
-//! 
-//! Runs a local language model for:
-//! - Natural language understanding
-//! - Intent classification
-//! - Context-aware suggestions
-//! - Conversational interaction
-//! - Tool use (controlling the OS)
-//! 
-//! Uses candle (Rust-native ML) or llama.cpp bindings.
-//! Models run 100% locally — no cloud, no data leaving the device.
+//!
+//! Routes generation requests to the ForgeFleet inference network (port 55000)
+//! or falls back to a local model. All nodes expose an OpenAI-compatible API.
+//!
+//! Priority order:
+//!   1. Local model (localhost:55000) — zero latency, always preferred
+//!   2. High-capacity fleet node (James 64GB, picks highest headroom)
+//!   3. Standard fleet node (Marcus/Sophie/Priya 32GB)
+//!   4. Error if all nodes unreachable
 
-/// Supported model formats
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ModelFormat {
-    GGUF,       // llama.cpp format (quantized, efficient)
-    SafeTensors, // HuggingFace format
-    ONNX,       // Cross-platform inference
-}
+pub mod client;
+pub mod context;
+pub mod endpoint;
+pub mod router;
+pub mod tools;
 
-/// Model configuration
-#[derive(Debug, Clone)]
-pub struct ModelConfig {
-    pub path: String,
-    pub format: ModelFormat,
-    pub context_length: usize,
-    pub n_gpu_layers: i32,      // -1 = all on GPU
-    pub threads: usize,
-    pub temperature: f32,
-    pub top_p: f32,
-}
+pub use client::LlmClient;
+pub use context::ConversationContext;
+pub use endpoint::{ModelEndpoint, NodeCapacity};
+pub use router::{LlmRouter, RouterConfig};
+pub use tools::{Tool, ToolCall, ToolParam, system_tools};
+
+use serde::{Deserialize, Serialize};
+use thiserror::Error;
+
+// ── Core types ────────────────────────────────────────────────────────────────
 
 /// A message in the conversation
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Message {
     pub role: Role,
     pub content: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tool_call_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+impl Message {
+    pub fn system(content: impl Into<String>) -> Self {
+        Self { role: Role::System, content: content.into(), tool_call_id: None }
+    }
+
+    pub fn user(content: impl Into<String>) -> Self {
+        Self { role: Role::User, content: content.into(), tool_call_id: None }
+    }
+
+    pub fn assistant(content: impl Into<String>) -> Self {
+        Self { role: Role::Assistant, content: content.into(), tool_call_id: None }
+    }
+
+    pub fn tool_result(call_id: impl Into<String>, content: impl Into<String>) -> Self {
+        Self {
+            role: Role::Tool,
+            content: content.into(),
+            tool_call_id: Some(call_id.into()),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Role {
     System,
     User,
@@ -45,62 +66,74 @@ pub enum Role {
     Tool,
 }
 
-/// Tools the companion can use to control the OS
+/// Generation request
 #[derive(Debug, Clone)]
-pub struct Tool {
-    pub name: String,
-    pub description: String,
-    pub parameters: Vec<ToolParam>,
+pub struct GenerateRequest {
+    pub messages: Vec<Message>,
+    pub tools: Vec<Tool>,
+    pub max_tokens: Option<u32>,
+    pub temperature: f32,
+    pub stream: bool,
 }
 
-#[derive(Debug, Clone)]
-pub struct ToolParam {
-    pub name: String,
-    pub param_type: String,
-    pub description: String,
-    pub required: bool,
+impl GenerateRequest {
+    pub fn new(messages: Vec<Message>) -> Self {
+        Self {
+            messages,
+            tools: vec![],
+            max_tokens: Some(2048),
+            temperature: 0.7,
+            stream: false,
+        }
+    }
+
+    pub fn with_tools(mut self, tools: Vec<Tool>) -> Self {
+        self.tools = tools;
+        self
+    }
+
+    pub fn with_temperature(mut self, temp: f32) -> Self {
+        self.temperature = temp;
+        self
+    }
 }
 
-/// Built-in OS tools for the companion
-pub fn system_tools() -> Vec<Tool> {
-    vec![
-        Tool {
-            name: "open_surface".into(),
-            description: "Open a surface (application) by name or intent".into(),
-            parameters: vec![
-                ToolParam { name: "query".into(), param_type: "string".into(), description: "What to open".into(), required: true },
-            ],
-        },
-        Tool {
-            name: "find_file".into(),
-            description: "Search for files by name or content".into(),
-            parameters: vec![
-                ToolParam { name: "query".into(), param_type: "string".into(), description: "Search query".into(), required: true },
-            ],
-        },
-        Tool {
-            name: "system_setting".into(),
-            description: "Change a system setting".into(),
-            parameters: vec![
-                ToolParam { name: "setting".into(), param_type: "string".into(), description: "Setting name".into(), required: true },
-                ToolParam { name: "value".into(), param_type: "string".into(), description: "New value".into(), required: true },
-            ],
-        },
-        Tool {
-            name: "send_message".into(),
-            description: "Send a message to a contact".into(),
-            parameters: vec![
-                ToolParam { name: "to".into(), param_type: "string".into(), description: "Recipient".into(), required: true },
-                ToolParam { name: "message".into(), param_type: "string".into(), description: "Message text".into(), required: true },
-            ],
-        },
-        Tool {
-            name: "set_reminder".into(),
-            description: "Set a timed reminder".into(),
-            parameters: vec![
-                ToolParam { name: "text".into(), param_type: "string".into(), description: "Reminder text".into(), required: true },
-                ToolParam { name: "when".into(), param_type: "string".into(), description: "When to remind".into(), required: true },
-            ],
-        },
-    ]
+/// Generation response
+#[derive(Debug, Clone)]
+pub struct GenerateResponse {
+    pub content: String,
+    pub tool_calls: Vec<ToolCall>,
+    pub finish_reason: FinishReason,
+    pub tokens_used: u32,
+    pub endpoint_used: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FinishReason {
+    Stop,
+    ToolCall,
+    Length,
+    Error,
+}
+
+/// Supported model formats (local only — fleet nodes self-report)
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ModelFormat {
+    GGUF,
+    SafeTensors,
+    ONNX,
+}
+
+#[derive(Debug, Error)]
+pub enum LlmError {
+    #[error("no inference endpoints available")]
+    NoEndpointsAvailable,
+    #[error("all endpoints failed: {0}")]
+    AllFailed(String),
+    #[error("HTTP error: {0}")]
+    Http(#[from] reqwest::Error),
+    #[error("JSON error: {0}")]
+    Json(#[from] serde_json::Error),
+    #[error("endpoint returned error: {status} — {message}")]
+    ApiError { status: u16, message: String },
 }

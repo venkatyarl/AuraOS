@@ -1,7 +1,9 @@
 [package]
 name = "aura-companion-tts"
 version = "0.1.0"
-edition = "2024"
+edition = "2021"
 
 [dependencies]
+thiserror = "1.0"
+uuid = { version = "1.0", features = ["v4"] }
 log = "0.4"

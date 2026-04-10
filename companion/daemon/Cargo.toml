@@ -1,0 +1,24 @@
+[package]
+name = "aura-companion"
+version = "0.1.0"
+edition = "2024"
+description = "AuraOS AI Companion daemon — voice, intent, and LLM orchestration"
+
+[dependencies]
+aura-companion-llm     = { path = "../llm" }
+aura-companion-tts     = { path = "../tts" }
+aura-companion-whisper = { path = "../whisper" }
+aura-intent-router = { path = "../intents" }
+aura-companion-memory  = { path = "../memory" }
+
+tokio  = { version = "1", features = ["full"] }
+log    = "0.4"
+env_logger = "0.11"
+serde  = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+uuid   = { version = "1", features = ["v4"] }
+
+[[bin]]
+name = "aura-companion"
+path = "src/main.rs"

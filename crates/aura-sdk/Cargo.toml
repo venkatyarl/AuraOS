@@ -1,0 +1,13 @@
+[package]
+name = "aura-sdk"
+version = "0.1.0"
+edition = "2024"
+description = "AuraOS developer SDK — proc macros for UI/Logic/Data layer splitting"
+
+[lib]
+proc-macro = true
+
+[dependencies]
+syn = { version = "2", features = ["full"] }
+quote = "1"
+proc-macro2 = "1"

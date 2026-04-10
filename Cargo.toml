@@ -26,17 +26,21 @@ members = [
     "companion/tts",
     "companion/intents",
     "companion/memory",
+    "companion/daemon",
     "apps/terminal",
     "apps/files",
     "apps/settings",
     "services/user-manager",
     "services/session-manager",
+    "crates/aura-manifest",
+    "crates/aura-sdk",
+    "crates/aura-fabric",
 ]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-authors = ["Venkat Yarlagadda", "Taylor Oclaw"]
+authors = ["Venkat Yarlagadda"]
 license = "MIT"
 
 [profile.dev]

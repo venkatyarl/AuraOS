@@ -1,0 +1,22 @@
+[
+  {
+    "id": "3224a188-4952-4a34-9485-e1744a12f17d",
+    "category": "decision",
+    "content": "### Personal Preferences (Fleet Brain)",
+    "relevance": 1.0,
+    "created_at": "2026-04-10T16:11:15.874744Z",
+    "updated_at": "2026-04-10T19:48:39.426930Z",
+    "source_session": "bacaba11-6132-4074-9573-11374c57d56e",
+    "tags": []
+  },
+  {
+    "id": "daad43b9-7119-45f0-8556-e164b33ccdc8",
+    "category": "decision",
+    "content": "- The memory service stores: conversation history, user preferences, context across sessions, and semantic memories",
+    "relevance": 1.0,
+    "created_at": "2026-04-10T18:32:58.577625Z",
+    "updated_at": "2026-04-10T18:36:07.149530Z",
+    "source_session": "b9ede6c1-fb44-451d-b470-190ae1f77a12",
+    "tags": []
+  }
+]

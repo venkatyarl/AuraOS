@@ -2,7 +2,7 @@
 name = "aura-kernel"
 version = "0.1.0"
 edition = "2024"
-authors = ["Venkat Yarlagadda", "Taylor Oclaw"]
+authors = ["Venkat Yarlagadda"]
 
 [dependencies]
 bootloader_api = "0.11"
