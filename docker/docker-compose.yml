@@ -1,0 +1,91 @@
+version: "3.9"
+
+# AuraOS Docker test stack
+# Tests: init supervisor, fabric hub, companion daemon, session manager
+#
+# Usage:
+#   docker compose -f docker/docker-compose.yml up --build
+#   docker compose -f docker/docker-compose.yml run tests
+
+services:
+
+  # ── Fabric Hub ──────────────────────────────────────────────────────────────
+  # Simulates an agent-centric hub node (like Marcus/Sophie/Priya)
+  fabric-hub:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: auraos:latest
+    container_name: auraos-fabric-hub
+    command: ["/opt/auraos/bin/aura-fabric-hub", "--hub-name", "docker-hub"]
+    ports:
+      - "51900:51900"
+    environment:
+      RUST_LOG: "aura_fabric=debug,info"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "51900"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+    networks:
+      - aura-net
+
+  # ── Init / Supervisor ───────────────────────────────────────────────────────
+  # Boots the AuraOS service supervisor
+  init:
+    image: auraos:latest
+    container_name: auraos-init
+    command: ["/opt/auraos/bin/aura-init"]
+    environment:
+      RUST_LOG: "aura_services_init=debug,info"
+    depends_on:
+      fabric-hub:
+        condition: service_healthy
+    networks:
+      - aura-net
+
+  # ── Session Manager ─────────────────────────────────────────────────────────
+  session:
+    image: auraos:latest
+    container_name: auraos-session
+    command: ["/opt/auraos/bin/aura-session"]
+    environment:
+      RUST_LOG: info
+    networks:
+      - aura-net
+
+  # ── Companion (interactive mode via stdin pipe) ─────────────────────────────
+  companion:
+    image: auraos:latest
+    container_name: auraos-companion
+    command: ["/opt/auraos/bin/aura-companion", "--agent", "--user", "test"]
+    environment:
+      RUST_LOG: info
+    depends_on:
+      fabric-hub:
+        condition: service_healthy
+    networks:
+      - aura-net
+    stdin_open: true
+    tty: false
+
+  # ── Integration Tests ───────────────────────────────────────────────────────
+  tests:
+    image: auraos:latest
+    container_name: auraos-tests
+    command: ["/bin/bash", "/opt/auraos/bin/run-tests.sh"]
+    depends_on:
+      fabric-hub:
+        condition: service_healthy
+    networks:
+      - aura-net
+    volumes:
+      - ./test.sh:/opt/auraos/bin/run-tests.sh:ro
+
+networks:
+  aura-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

@@ -101,7 +101,7 @@ impl Filesystem for DefsFs {
         }
     }
 
-    fn getattr(&mut self, _req: &Request, ino: u64, _fh: Option<u64>, reply: ReplyAttr) {
+    fn getattr(&mut self, _req: &Request, ino: u64, reply: ReplyAttr) {
         let particle_id = match self.ino_to_id.get(&ino) {
             Some(id) => id.clone(),
             None => { reply.error(ENOENT); return; }
