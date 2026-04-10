@@ -207,13 +207,18 @@ pub struct FabricConn {
 }
 
 impl FabricConn {
-    /// Connect to a hub node
+    /// Connect to a hub node (client side)
     pub fn connect(addr: std::net::SocketAddr) -> Result<Self, FabricError> {
         let stream = TcpStream::connect_timeout(&addr, Duration::from_secs(5))
             .map_err(FabricError::Io)?;
         stream.set_read_timeout(Some(Duration::from_secs(30))).ok();
         stream.set_write_timeout(Some(Duration::from_secs(10))).ok();
         Ok(Self { stream })
+    }
+
+    /// Wrap an already-accepted stream (server side)
+    pub fn from_stream(stream: TcpStream) -> Self {
+        Self { stream }
     }
 
     /// Send a frame

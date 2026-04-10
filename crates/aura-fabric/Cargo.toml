@@ -17,3 +17,7 @@ log = "0.4"
 [[bin]]
 name = "aura-fabric-daemon"
 path = "src/bin/aura-fabric-daemon.rs"
+
+[[bin]]
+name = "aura-fabric-hub"
+path = "src/bin/aura-fabric-hub.rs"

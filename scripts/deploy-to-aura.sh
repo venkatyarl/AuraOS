@@ -21,6 +21,7 @@ ssh "$AURA_SSH" "cd ~/taylorProjects/AuraOS && cargo build --release \
     -p aura-services-init \
     -p aura-services-aurafs \
     -p aura-fabric \
+    -p aura-companion \
     2>&1 | tail -20"
 
 # ── 2. Install binaries ───────────────────────────────────────────────────────
@@ -30,6 +31,8 @@ ssh "$AURA_SSH" "sudo mkdir -p $BIN_DIR && sudo chown aura:aura $BIN_DIR"
 ssh "$AURA_SSH" "cp ~/taylorProjects/AuraOS/target/release/aura-init $BIN_DIR/"
 ssh "$AURA_SSH" "cp ~/taylorProjects/AuraOS/target/release/aurafs $BIN_DIR/ 2>/dev/null || echo 'aurafs: build on Linux only'"
 ssh "$AURA_SSH" "cp ~/taylorProjects/AuraOS/target/release/aura-fabric-daemon $BIN_DIR/ 2>/dev/null || true"
+ssh "$AURA_SSH" "cp ~/taylorProjects/AuraOS/target/release/aura-fabric-hub $BIN_DIR/ 2>/dev/null || true"
+ssh "$AURA_SSH" "cp ~/taylorProjects/AuraOS/target/release/aura-companion $BIN_DIR/ 2>/dev/null || true"
 
 # ── 3. Install systemd service units (Phase 1 Ubuntu mode) ───────────────────
 echo "[3/4] Installing systemd service units..."
@@ -69,6 +72,40 @@ Environment=RUST_LOG=info
 WantedBy=multi-user.target
 UNIT_EOF
 
+ssh "$AURA_SSH" "sudo tee /etc/systemd/system/aura-fabric-hub.service > /dev/null" << 'UNIT_EOF'
+[Unit]
+Description=AuraOS Fabric Hub Server
+After=network.target
+
+[Service]
+Type=simple
+User=aura
+ExecStart=/opt/auraos/bin/aura-fabric-hub --hub-name aura
+Restart=always
+RestartSec=5
+Environment=RUST_LOG=info
+
+[Install]
+WantedBy=multi-user.target
+UNIT_EOF
+
+ssh "$AURA_SSH" "sudo tee /etc/systemd/system/aura-companion.service > /dev/null" << 'UNIT_EOF'
+[Unit]
+Description=AuraOS AI Companion
+After=network.target aura-fabric.service
+
+[Service]
+Type=simple
+User=aura
+ExecStart=/opt/auraos/bin/aura-companion --user aura
+Restart=on-failure
+RestartSec=5
+Environment=RUST_LOG=info
+
+[Install]
+WantedBy=multi-user.target
+UNIT_EOF
+
 ssh "$AURA_SSH" "sudo tee /etc/systemd/system/aura-init.service > /dev/null" << 'UNIT_EOF'
 [Unit]
 Description=AuraOS Service Manager
@@ -91,9 +128,11 @@ ssh "$AURA_SSH" "sudo systemctl daemon-reload"
 # ── 4. Create /aurafs mount point and start services ─────────────────────────
 echo "[4/4] Starting AuraOS services..."
 ssh "$AURA_SSH" "sudo mkdir -p /aurafs && sudo chown aura:aura /aurafs"
-ssh "$AURA_SSH" "sudo systemctl enable aurafs aura-fabric aura-init"
+ssh "$AURA_SSH" "sudo systemctl enable aurafs aura-fabric aura-fabric-hub aura-companion aura-init"
 ssh "$AURA_SSH" "sudo systemctl start aurafs || true"
 ssh "$AURA_SSH" "sudo systemctl start aura-fabric || true"
+ssh "$AURA_SSH" "sudo systemctl start aura-fabric-hub || true"
+ssh "$AURA_SSH" "sudo systemctl start aura-companion || true"
 ssh "$AURA_SSH" "sudo systemctl start aura-init || true"
 
 echo ""
