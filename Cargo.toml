@@ -35,6 +35,7 @@ members = [
     "crates/aura-manifest",
     "crates/aura-sdk",
     "crates/aura-fabric",
+    "crates/aura-bundle",
 ]
 
 [workspace.package]
