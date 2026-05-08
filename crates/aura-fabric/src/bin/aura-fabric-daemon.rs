@@ -5,7 +5,7 @@
 //!
 //! Usage: aura-fabric-daemon [--subnet 192.168.5.0/24]
 
-use aura_fabric::{FabricDiscovery, FabricRouter, HubNode, TrustTier};
+use aura_fabric::{FabricRouter, HubNode, TrustTier};
 use std::net::IpAddr;
 use std::time::Duration;
 
@@ -22,7 +22,7 @@ fn main() {
     println!("  Subnet: {subnet}");
     println!("  Scanning for hubs...");
 
-    let mut router = FabricRouter::new("aura".to_string());
+    let router = FabricRouter::new("aura".to_string());
 
     // Main discovery + routing loop
     loop {
@@ -51,7 +51,7 @@ fn main() {
 /// Scan for AuraOS hub nodes on the network
 /// Phase 1: check known ForgeFleet nodes for AuraOS hub bundles
 /// Phase 4: mDNS multicast "_auraos-hub._tcp.local"
-fn scan_for_hubs(subnet: &str) -> Vec<HubNode> {
+fn scan_for_hubs(_subnet: &str) -> Vec<HubNode> {
     // Known fleet nodes from ForgeFleet config
     let known_fleet: Vec<(&str, &str, u64)> = vec![
         ("james",    "192.168.5.108", 5),

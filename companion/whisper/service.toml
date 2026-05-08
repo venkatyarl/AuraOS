@@ -1,0 +1,14 @@
+name = "aura-whisper"
+binary = "aura-whisper"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Whisper Service — speech recognition"
+exec = "/opt/auraos/bin/aura-whisper"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 30
+critical = false
+phase = "companion"

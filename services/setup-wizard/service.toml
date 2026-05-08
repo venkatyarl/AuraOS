@@ -1,0 +1,14 @@
+name = "aura-setup-wizard"
+binary = "aura-setup"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Setup Wizard — first-boot configuration"
+exec = "/opt/auraos/bin/aura-setup"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "never"
+startup_timeout_secs = 30
+critical = false
+phase = "setup"

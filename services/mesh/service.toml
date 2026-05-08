@@ -1,0 +1,14 @@
+name = "aura-mesh"
+binary = "aura-mesh"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Federated Device Mesh — P2P device sync and capability sharing"
+exec = "/opt/auraos/bin/aura-mesh"
+args = []
+env = {}
+depends_on = ["aura-bus", "aura-network"]
+restart = "always"
+startup_timeout_secs = 10
+critical = false
+phase = "services"

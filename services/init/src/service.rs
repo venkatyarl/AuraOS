@@ -1,80 +1,84 @@
 //! Service definition and lifecycle
 
 use serde::{Deserialize, Serialize};
-use std::process::{Child, Command};
+use std::fs::OpenOptions;
+use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
+use crate::runlevel::Runlevel;
 use crate::InitError;
 
 /// Current state of a managed service
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ServiceState {
-    /// Not yet started
-    Pending,
-    /// Waiting for dependencies
-    Waiting,
-    /// Starting up
     Starting,
-    /// Healthy and running
     Running { pid: u32, started_at: u64 },
-    /// Crashed — will be restarted
-    Crashed { exit_code: i32, crashed_at: u64 },
-    /// Stopped intentionally
+    Stopping,
     Stopped,
-    /// Disabled — will not be started
-    Disabled,
+    Failed { exit_code: i32, failed_at: u64 },
+    Restarting,
 }
 
 impl ServiceState {
     pub fn is_running(&self) -> bool {
         matches!(self, Self::Running { .. })
     }
-
     pub fn is_terminal(&self) -> bool {
-        matches!(self, Self::Stopped | Self::Disabled)
+        matches!(self, Self::Stopped | Self::Failed { .. })
+    }
+    pub fn is_starting_or_restarting(&self) -> bool {
+        matches!(self, Self::Starting | Self::Restarting)
     }
 }
 
 /// Restart policy for a service
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum RestartPolicy {
-    /// Never restart
     Never,
-    /// Always restart (daemon services)
     Always,
-    /// Restart only on failure (non-zero exit)
     OnFailure,
-    /// Restart with exponential backoff
-    Backoff { max_attempts: u32, base_delay_secs: u64 },
 }
 
 /// Configuration for a managed service
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServiceConfig {
-    /// Unique service name
     pub name: String,
-    /// Human-readable description
     pub description: String,
-    /// Path to the executable
     pub exec: String,
-    /// Command-line arguments
     pub args: Vec<String>,
-    /// Environment variables
+    #[serde(default)]
     pub env: std::collections::HashMap<String, String>,
-    /// Services that must be running before this one starts
+    #[serde(default)]
     pub depends_on: Vec<String>,
-    /// Working directory
     pub work_dir: Option<String>,
-    /// Restart policy
+    #[serde(default = "default_restart")]
     pub restart: RestartPolicy,
-    /// How long to wait for startup (seconds)
+    #[serde(default = "default_timeout")]
     pub startup_timeout_secs: u64,
-    /// Whether this is critical (init panics if it can't start)
+    #[serde(default)]
     pub critical: bool,
-    /// Phase this service belongs to
+    #[serde(default = "default_phase")]
     pub phase: BootPhase,
+    #[serde(default)]
+    pub socket_activation: bool,
+    #[serde(default = "default_runlevel")]
+    pub runlevel: Runlevel,
 }
 
+fn default_restart() -> RestartPolicy { RestartPolicy::OnFailure }
+fn default_timeout() -> u64 { 10 }
+fn default_phase() -> BootPhase { BootPhase::Services }
+fn default_runlevel() -> Runlevel { Runlevel::Default }
+
 impl ServiceConfig {
+    pub fn from_toml(path: &std::path::Path) -> Result<Self, InitError> {
+        let text = std::fs::read_to_string(path)
+            .map_err(|e| InitError::ConfigRead(path.display().to_string(), e.to_string()))?;
+        toml::from_str(&text)
+            .map_err(|e| InitError::ConfigParse(path.display().to_string(), e.to_string()))
+    }
+
     pub fn new(name: impl Into<String>, exec: impl Into<String>) -> Self {
         Self {
             name: name.into(),
@@ -88,25 +92,20 @@ impl ServiceConfig {
             startup_timeout_secs: 10,
             critical: false,
             phase: BootPhase::Services,
+            socket_activation: false,
+            runlevel: Runlevel::Default,
         }
     }
 }
 
 /// Boot phase — services start in phase order
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum BootPhase {
-    /// Phase 1: filesystem, storage
-    Filesystem = 1,
-    /// Phase 2: networking
-    Network = 2,
-    /// Phase 3: core services (session, user, IPC)
-    Core = 3,
-    /// Phase 4: app services (audio, vision, companion)
-    Services = 4,
-    /// Phase 5: UI (compositor, shell)
-    Ui = 5,
-    /// Phase 6: user apps
-    Apps = 6,
+    Boot = 1,
+    Drivers = 2,
+    Services = 3,
+    Apps = 4,
 }
 
 /// A running (or stopped) managed service
@@ -114,29 +113,45 @@ pub struct Service {
     pub config: ServiceConfig,
     pub state: ServiceState,
     pub restart_count: u32,
+    pub consecutive_failures: u32,
     pub last_restart: Option<Instant>,
+    pub last_exit_code: Option<i32>,
     process: Option<Child>,
+    log_dir: std::path::PathBuf,
 }
 
 impl Service {
     pub fn new(config: ServiceConfig) -> Self {
+        let log_dir = std::path::PathBuf::from("/var/log/auraos");
+        let _ = std::fs::create_dir_all(&log_dir);
         Self {
             config,
-            state: ServiceState::Pending,
+            state: ServiceState::Stopped,
             restart_count: 0,
+            consecutive_failures: 0,
             last_restart: None,
+            last_exit_code: None,
             process: None,
+            log_dir,
         }
     }
 
-    /// Start the service process
     pub fn start(&mut self) -> Result<(), InitError> {
         log::info!("Starting service: {}", self.config.name);
         self.state = ServiceState::Starting;
 
+        let log_path = self.log_dir.join(format!("{}.log", self.config.name));
+        let log_file = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&log_path)
+            .map_err(|e| InitError::StartFailed(self.config.name.clone(), format!("log open: {e}")))?;
+
         let mut cmd = Command::new(&self.config.exec);
         cmd.args(&self.config.args);
         cmd.envs(&self.config.env);
+        cmd.stdout(Stdio::from(log_file.try_clone().map_err(|e| InitError::StartFailed(self.config.name.clone(), e.to_string()))?));
+        cmd.stderr(Stdio::from(log_file));
 
         if let Some(dir) = &self.config.work_dir {
             cmd.current_dir(dir);
@@ -152,20 +167,19 @@ impl Service {
             pid,
             started_at: unix_now(),
         };
+        self.last_restart = Some(Instant::now());
 
         log::info!("Service {} started (PID {})", self.config.name, pid);
         Ok(())
     }
 
-    /// Stop the service gracefully
     pub fn stop(&mut self) -> Result<(), InitError> {
         log::info!("Stopping service: {}", self.config.name);
+        self.state = ServiceState::Stopping;
         if let Some(mut child) = self.process.take() {
-            // Send SIGTERM
             unsafe {
                 libc::kill(child.id() as i32, libc::SIGTERM);
             }
-            // Wait up to 5 seconds for graceful shutdown
             let deadline = Instant::now() + Duration::from_secs(5);
             loop {
                 match child.try_wait() {
@@ -174,7 +188,6 @@ impl Service {
                         std::thread::sleep(Duration::from_millis(100));
                     }
                     _ => {
-                        // Force kill
                         child.kill().ok();
                         break;
                     }
@@ -185,7 +198,7 @@ impl Service {
         Ok(())
     }
 
-    /// Check if process is still running, update state if crashed
+    /// Check if the child process is still alive.
     pub fn check_health(&mut self) {
         if let Some(child) = self.process.as_mut() {
             match child.try_wait() {
@@ -193,12 +206,17 @@ impl Service {
                     let code = status.code().unwrap_or(-1);
                     log::warn!("Service {} exited with code {}", self.config.name, code);
                     self.process = None;
-                    self.state = ServiceState::Crashed {
+                    self.last_exit_code = Some(code);
+                    self.consecutive_failures += 1;
+                    self.state = ServiceState::Failed {
                         exit_code: code,
-                        crashed_at: unix_now(),
+                        failed_at: unix_now(),
                     };
                 }
-                Ok(None) => {} // Still running
+                Ok(None) => {
+                    // Still running — reset consecutive failures on success
+                    self.consecutive_failures = 0;
+                }
                 Err(e) => {
                     log::error!("Failed to check service {}: {}", self.config.name, e);
                 }
@@ -206,21 +224,39 @@ impl Service {
         }
     }
 
-    /// Whether this service should be restarted based on its policy
     pub fn should_restart(&self) -> bool {
-        if !matches!(self.state, ServiceState::Crashed { .. }) {
+        if !matches!(self.state, ServiceState::Failed { .. }) {
             return false;
         }
-
         match &self.config.restart {
             RestartPolicy::Never => false,
             RestartPolicy::Always => true,
             RestartPolicy::OnFailure => {
-                matches!(self.state, ServiceState::Crashed { exit_code, .. } if exit_code != 0)
+                matches!(self.state, ServiceState::Failed { exit_code, .. } if exit_code != 0)
             }
-            RestartPolicy::Backoff { max_attempts, .. } => {
-                self.restart_count < *max_attempts
+        }
+    }
+
+    /// Compute the next backoff delay based on consecutive failures.
+    pub fn backoff_delay(&self) -> Duration {
+        let shift = self.consecutive_failures.saturating_sub(1).min(4) as u32;
+        let base = 1u64.wrapping_shl(shift);
+        Duration::from_secs(base.min(30).max(1))
+    }
+
+    pub fn uptime_secs(&self) -> Option<u64> {
+        match &self.state {
+            ServiceState::Running { started_at, .. } => {
+                Some(unix_now().saturating_sub(*started_at))
             }
+            _ => None,
+        }
+    }
+
+    pub fn pid(&self) -> Option<u32> {
+        match &self.state {
+            ServiceState::Running { pid, .. } => Some(*pid),
+            _ => None,
         }
     }
 }

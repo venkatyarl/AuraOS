@@ -172,6 +172,7 @@ impl TtsEngine for EspeakEngine {
 
 /// TTS Service with priority queue management.
 pub struct TtsService {
+    #[allow(dead_code)]
     engine: Box<dyn TtsEngine + Send>,
     queue: VecDeque<SpeechRequest>,
     current: Option<SpeechRequest>,
@@ -263,16 +264,18 @@ mod tests {
 
     #[test]
     fn test_enqueue_priority() {
-        let engine = Box::new(EspeakEngine::try_new().unwrap_or_else(|| {
-            // Mock engine for testing when espeak is not available
-            struct MockEngine;
-            impl TtsEngine for MockEngine {
-                fn speak(&self, _req: &SpeechRequest) -> Result<(), TtsError> {
-                    Ok(())
+        let engine: Box<dyn TtsEngine + Send> = EspeakEngine::try_new()
+            .map(|e| Box::new(e) as Box<dyn TtsEngine + Send>)
+            .unwrap_or_else(|| {
+                // Mock engine for testing when espeak is not available
+                struct MockEngine;
+                impl TtsEngine for MockEngine {
+                    fn speak(&self, _req: &SpeechRequest) -> Result<(), TtsError> {
+                        Ok(())
+                    }
                 }
-            }
-            Box::new(MockEngine)
-        }));
+                Box::new(MockEngine)
+            });
         
         let mut service = TtsService::new(engine);
         
@@ -294,15 +297,17 @@ mod tests {
 
     #[test]
     fn test_interrupt_clears_queue() {
-        let engine = Box::new(EspeakEngine::try_new().unwrap_or_else(|| {
-            struct MockEngine;
-            impl TtsEngine for MockEngine {
-                fn speak(&self, _req: &SpeechRequest) -> Result<(), TtsError> {
-                    Ok(())
+        let engine: Box<dyn TtsEngine + Send> = EspeakEngine::try_new()
+            .map(|e| Box::new(e) as Box<dyn TtsEngine + Send>)
+            .unwrap_or_else(|| {
+                struct MockEngine;
+                impl TtsEngine for MockEngine {
+                    fn speak(&self, _req: &SpeechRequest) -> Result<(), TtsError> {
+                        Ok(())
+                    }
                 }
-            }
-            Box::new(MockEngine)
-        }));
+                Box::new(MockEngine)
+            });
         
         let mut service = TtsService::new(engine);
         

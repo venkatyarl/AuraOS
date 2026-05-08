@@ -60,15 +60,13 @@ pub enum RoutingDecision {
 pub struct FabricDiscovery {
     /// Known hubs indexed by hub ID
     known_hubs: HashMap<String, HubNode>,
-    /// The current user's identity (for trust negotiation)
-    user_identity: String,
+
 }
 
 impl FabricDiscovery {
-    pub fn new(user_identity: String) -> Self {
+    pub fn new(_user_identity: String) -> Self {
         Self {
             known_hubs: HashMap::new(),
-            user_identity,
         }
     }
 
@@ -92,7 +90,7 @@ impl FabricDiscovery {
     pub fn route(
         &self,
         bundle_id: &str,
-        intent_name: &str,
+        _intent_name: &str,
         mcp_endpoint: Option<&str>,
         mcp_method: Option<&str>,
         max_latency_ms: u64,

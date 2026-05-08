@@ -1,0 +1,14 @@
+name = "aura-idle"
+binary = "aura-idle"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Idle Monitor — screen dim, lock, suspend"
+exec = "/opt/auraos/bin/aura-idle"
+args = []
+env = {}
+depends_on = ["aura-bus", "aura-display"]
+restart = "always"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

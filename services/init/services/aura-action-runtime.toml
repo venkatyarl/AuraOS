@@ -1,0 +1,10 @@
+name = "aura-action-runtime"
+description = "AuraOS Action Runtime — executes intents"
+exec = "/opt/auraos/bin/aura-action-runtime"
+args = []
+env = {}
+depends_on = []
+restart = "always"
+startup_timeout_secs = 5
+critical = true
+phase = "core"

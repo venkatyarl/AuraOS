@@ -9,6 +9,8 @@
 //! Phase 1: shell out to `whisper-cli` or `whisper` binary.
 //! Phase 4: Rust-native inference via candle-whisper.
 
+pub mod capture;
+
 use std::process::Command;
 use std::path::PathBuf;
 use thiserror::Error;
@@ -95,7 +97,9 @@ impl WakeWordDetector {
         let lower = text.trim().to_lowercase();
         for wake in WAKE_WORDS {
             if lower.starts_with(wake) {
-                let remainder = text.trim()[wake.len()..].trim().to_string();
+                let remainder = text.trim()[wake.len()..]
+                    .trim_start_matches(|c: char| c.is_whitespace() || c == ',' || c == '.' || c == '!')
+                    .to_string();
                 return (true, remainder);
             }
         }

@@ -1,7 +1,6 @@
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};
-use std::fs::{File, OpenOptions};
+use std::fs::File;
 use std::io::{Read, Write, Seek, SeekFrom};
 use serde::{Serialize, Deserialize};
 use thiserror::Error;
@@ -84,7 +83,7 @@ impl VfsService {
         };
         
         // Default mount points
-        service.mount("/aurafs", MountPoint::Defs("/var/lib/auraos/defs".to_string()));
+        service.mount("/home", MountPoint::HostLinux("/home".to_string()));
         service.mount("/tmp", MountPoint::TmpFs);
         service.mount("/proc", MountPoint::ProcFs);
         

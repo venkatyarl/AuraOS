@@ -1,0 +1,14 @@
+name = "aura-caps"
+binary = "aura-caps"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Capability-Based Security — fine-grained runtime permission management"
+exec = "/opt/auraos/bin/aura-caps"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "always"
+startup_timeout_secs = 5
+critical = true
+phase = "boot"

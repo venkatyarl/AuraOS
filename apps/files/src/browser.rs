@@ -115,17 +115,26 @@ impl FileBrowser {
     }
 
     pub fn at(path: impl Into<PathBuf>) -> Self {
-        Self { state: BrowserState::new(path) }
+        Self {
+            state: BrowserState::new(path),
+        }
     }
 
     /// List items at current path
     pub fn list_current(&self) -> Vec<BrowserEntry> {
-        list_directory(&self.state.current_path)
+        let mut entries = list_directory(&self.state.current_path);
+        if let Some(ref query) = self.state.search {
+            let q = query.to_lowercase();
+            entries.retain(|e| e.name.to_lowercase().contains(&q));
+        }
+        entries
     }
 }
 
 impl Default for FileBrowser {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 /// An entry in the browser listing
@@ -154,7 +163,9 @@ fn list_directory(path: &std::path::Path) -> Vec<BrowserEntry> {
                 size_bytes: meta.as_ref().map(|m| m.len()).unwrap_or(0),
                 modified: meta.as_ref().and_then(|m| {
                     m.modified().ok().and_then(|t| {
-                        t.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_secs())
+                        t.duration_since(std::time::UNIX_EPOCH)
+                            .ok()
+                            .map(|d| d.as_secs())
                     })
                 }),
                 tags: vec![],

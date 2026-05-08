@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 /// All known setting keys (typed, exhaustive)
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -50,16 +50,32 @@ pub enum SettingValue {
 
 impl SettingValue {
     pub fn as_bool(&self) -> Option<bool> {
-        if let Self::Bool(v) = self { Some(*v) } else { None }
+        if let Self::Bool(v) = self {
+            Some(*v)
+        } else {
+            None
+        }
     }
     pub fn as_int(&self) -> Option<i64> {
-        if let Self::Int(v) = self { Some(*v) } else { None }
+        if let Self::Int(v) = self {
+            Some(*v)
+        } else {
+            None
+        }
     }
     pub fn as_float(&self) -> Option<f64> {
-        if let Self::Float(v) = self { Some(*v) } else { None }
+        if let Self::Float(v) = self {
+            Some(*v)
+        } else {
+            None
+        }
     }
     pub fn as_str(&self) -> Option<&str> {
-        if let Self::String(v) = self { Some(v.as_str()) } else { None }
+        if let Self::String(v) = self {
+            Some(v.as_str())
+        } else {
+            None
+        }
     }
 }
 
@@ -105,6 +121,10 @@ impl SettingsStore {
         self.get(key).cloned().unwrap_or(default)
     }
 
+    pub fn list_all(&self) -> Vec<(String, &SettingValue)> {
+        self.values.iter().map(|(k, v)| (k.clone(), v)).collect()
+    }
+
     fn save(&self) -> Result<(), std::io::Error> {
         if let Some(parent) = self.path.parent() {
             std::fs::create_dir_all(parent)?;
@@ -129,21 +149,39 @@ fn key_to_string(key: &SettingKey) -> String {
 pub fn default_settings() -> Vec<(SettingKey, SettingValue)> {
     vec![
         (SettingKey::DisplayBrightness, SettingValue::Float(0.8)),
-        (SettingKey::DisplayTheme, SettingValue::String("aura-dark".into())),
+        (
+            SettingKey::DisplayTheme,
+            SettingValue::String("aura-dark".into()),
+        ),
         (SettingKey::DisplayScaleFactor, SettingValue::Float(1.0)),
         (SettingKey::DisplayNightMode, SettingValue::Bool(false)),
-        (SettingKey::PrivacyBiometricEnabled, SettingValue::Bool(true)),
+        (
+            SettingKey::PrivacyBiometricEnabled,
+            SettingValue::Bool(true),
+        ),
         (SettingKey::PrivacyDefaultTrustTier, SettingValue::Int(1)),
         (SettingKey::PrivacyScreenLockTimeout, SettingValue::Int(300)),
         (SettingKey::FabricEnabled, SettingValue::Bool(true)),
         (SettingKey::FabricAutoConnectHubs, SettingValue::Bool(true)),
         (SettingKey::FabricOffloadThreshold, SettingValue::Float(0.7)),
         (SettingKey::CompanionEnabled, SettingValue::Bool(true)),
-        (SettingKey::CompanionWakeWord, SettingValue::String("hey aura".into())),
-        (SettingKey::CompanionResponseStyle, SettingValue::String("concise".into())),
+        (
+            SettingKey::CompanionWakeWord,
+            SettingValue::String("hey aura".into()),
+        ),
+        (
+            SettingKey::CompanionResponseStyle,
+            SettingValue::String("concise".into()),
+        ),
         (SettingKey::AccessibilityFontSize, SettingValue::Float(16.0)),
-        (SettingKey::AccessibilityHighContrast, SettingValue::Bool(false)),
-        (SettingKey::AccessibilityReduceMotion, SettingValue::Bool(false)),
+        (
+            SettingKey::AccessibilityHighContrast,
+            SettingValue::Bool(false),
+        ),
+        (
+            SettingKey::AccessibilityReduceMotion,
+            SettingValue::Bool(false),
+        ),
         (SettingKey::AccessibilityTtsSpeed, SettingValue::Float(1.0)),
     ]
 }

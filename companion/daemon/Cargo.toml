@@ -8,9 +8,11 @@ description = "AuraOS AI Companion daemon — voice, intent, and LLM orchestrati
 aura-companion-llm     = { path = "../llm" }
 aura-companion-tts     = { path = "../tts" }
 aura-companion-whisper = { path = "../whisper" }
-aura-intent-router = { path = "../intents" }
-aura-companion-memory  = { path = "../memory" }
+aura-intents = { path = "../intents" }
+aura-memory = { path = "../memory" }
+aura-action-runtime    = { path = "../../services/action-runtime" }
 
+aura-bus = { path = "../../crates/aura-bus" }
 tokio  = { version = "1", features = ["full"] }
 log    = "0.4"
 env_logger = "0.11"

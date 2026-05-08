@@ -1,0 +1,14 @@
+name = "aura-llm"
+binary = "aura-llm"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS LLM Service — local AI inference"
+exec = "/opt/auraos/bin/aura-llm"
+args = []
+env = {}
+depends_on = ["aura-bus", "aura-llm-server"]
+restart = "on_failure"
+startup_timeout_secs = 30
+critical = false
+phase = "companion"

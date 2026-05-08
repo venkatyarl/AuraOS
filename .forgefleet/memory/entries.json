@@ -5,7 +5,7 @@
     "content": "### Personal Preferences (Fleet Brain)",
     "relevance": 1.0,
     "created_at": "2026-04-10T16:11:15.874744Z",
-    "updated_at": "2026-04-10T19:48:39.426930Z",
+    "updated_at": "2026-04-12T20:51:17.699633Z",
     "source_session": "bacaba11-6132-4074-9573-11374c57d56e",
     "tags": []
   },
@@ -17,6 +17,16 @@
     "created_at": "2026-04-10T18:32:58.577625Z",
     "updated_at": "2026-04-10T18:36:07.149530Z",
     "source_session": "b9ede6c1-fb44-451d-b470-190ae1f77a12",
+    "tags": []
+  },
+  {
+    "id": "6e86835a-6b40-46d6-8e04-86bf881a9449",
+    "category": "fact",
+    "content": "[Fact] Let me check what tables exist in the database:",
+    "relevance": 0.9999999999999999,
+    "created_at": "2026-04-12T20:46:51.649754Z",
+    "updated_at": "2026-04-12T20:51:17.699790Z",
+    "source_session": "4b7d1d5c-cac9-4187-83c0-07addb3c38ed",
     "tags": []
   }
 ]

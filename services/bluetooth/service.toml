@@ -1,0 +1,14 @@
+name = "aura-bluetooth"
+binary = "aura-bluetooth"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Bluetooth Service — replaces bluez"
+exec = "/opt/auraos/bin/aura-bluetooth"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

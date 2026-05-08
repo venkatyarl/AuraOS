@@ -1,0 +1,17 @@
+[package]
+name = "aura-crdt"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "AuraOS CRDT Data Layer — local-first conflict-free replicated data types"
+
+[lib]
+name = "aura_crdt"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+log = "0.4"
+thiserror = "1"

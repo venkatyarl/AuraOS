@@ -20,7 +20,8 @@ impl<'a> DisplaySettings<'a> {
 
     pub fn set_brightness(&mut self, value: f64) -> Result<(), std::io::Error> {
         let clamped = value.clamp(0.0, 1.0);
-        self.store.set(SettingKey::DisplayBrightness, SettingValue::Float(clamped))
+        self.store
+            .set(SettingKey::DisplayBrightness, SettingValue::Float(clamped))
     }
 
     pub fn theme(&self) -> String {
@@ -32,7 +33,8 @@ impl<'a> DisplaySettings<'a> {
     }
 
     pub fn set_theme(&mut self, theme: impl Into<String>) -> Result<(), std::io::Error> {
-        self.store.set(SettingKey::DisplayTheme, SettingValue::String(theme.into()))
+        self.store
+            .set(SettingKey::DisplayTheme, SettingValue::String(theme.into()))
     }
 
     pub fn night_mode(&self) -> bool {
@@ -44,6 +46,7 @@ impl<'a> DisplaySettings<'a> {
 
     pub fn toggle_night_mode(&mut self) -> Result<(), std::io::Error> {
         let current = self.night_mode();
-        self.store.set(SettingKey::DisplayNightMode, SettingValue::Bool(!current))
+        self.store
+            .set(SettingKey::DisplayNightMode, SettingValue::Bool(!current))
     }
 }

@@ -4,7 +4,7 @@ version: "3.9"
 #
 # Quick start (interactive login):
 #   docker compose -f docker/docker-compose.yml up dev -d
-#   ssh aura@localhost -p 2222        (password: aura)
+#   ssh aura@localhost -p 2222        (use SSH key or docker exec)
 #
 # Run tests only:
 #   docker compose -f docker/docker-compose.yml run --rm tests
@@ -13,7 +13,7 @@ services:
 
   # ── Dev Node (all services + SSH login) ─────────────────────────────────────
   # This is what you connect to. All AuraOS services run in the background.
-  # ssh aura@localhost -p 2222  (password: aura)
+  # ssh aura@localhost -p 2222  (use SSH key or docker exec)
   dev:
     build:
       context: ..

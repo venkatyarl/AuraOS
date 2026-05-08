@@ -102,6 +102,9 @@ impl BundleInstaller {
             has_ui,
             has_hub,
             content_hash,
+            capabilities: vec![],
+            bus_publishes: vec![],
+            bus_subscribes: vec![],
         })?;
 
         log::info!("Installed bundle {} v{} → {}", bundle_id, version, install_path.display());

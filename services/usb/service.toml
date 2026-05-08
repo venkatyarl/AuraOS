@@ -1,0 +1,14 @@
+name = "aura-usb"
+binary = "aura-usb"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS USB Automount Service — replaces udisks2"
+exec = "/opt/auraos/bin/aura-usb"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

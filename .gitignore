@@ -1,3 +1,5 @@
+.DS_Store
+.build_progress.json
 /target
 *.img
 *.iso

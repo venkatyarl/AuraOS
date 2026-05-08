@@ -1,0 +1,14 @@
+name = "aura-network-driver"
+binary = "aura-network-driver"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Network Driver — interface management"
+exec = "/opt/auraos/bin/aura-network-driver"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "always"
+startup_timeout_secs = 5
+critical = true
+phase = "drivers"

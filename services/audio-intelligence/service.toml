@@ -1,0 +1,14 @@
+name = "aura-audio-intelligence"
+binary = "aura-audio-intelligence"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Audio Intelligence — smart hearing for the OS"
+exec = "/opt/auraos/bin/aura-audio-intelligence"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

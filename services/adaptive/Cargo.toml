@@ -1,0 +1,26 @@
+[package]
+name = "aura-adaptive"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "AuraOS Adaptive Intelligence — learns user behavior and proactively optimizes"
+
+[[bin]]
+name = "aura-adaptive"
+path = "src/main.rs"
+
+[lib]
+name = "aura_adaptive"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+log = "0.4"
+env_logger = "0.11"
+chrono = "0.4"
+thiserror = "1"
+
+# AuraOS integration
+aura-bus = { path = "../../crates/aura-bus" }

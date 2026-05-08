@@ -1,0 +1,14 @@
+name = "aura-intents"
+binary = "aura-intents"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Intent Parser — natural language to commands"
+exec = "/opt/auraos/bin/aura-intents"
+args = []
+env = {}
+depends_on = ["aura-bus", "aura-whisper"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "companion"

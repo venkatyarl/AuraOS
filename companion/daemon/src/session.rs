@@ -4,6 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 /// A companion session for one user
 #[derive(Debug)]
+#[allow(dead_code)]
 pub struct CompanionSession {
     pub user_id: String,
     pub started_at: u64,
@@ -11,6 +12,7 @@ pub struct CompanionSession {
     pub last_active: u64,
 }
 
+#[allow(dead_code)]
 impl CompanionSession {
     pub fn new(user_id: impl Into<String>) -> Self {
         let now = SystemTime::now()

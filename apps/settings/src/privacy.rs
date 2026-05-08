@@ -19,7 +19,10 @@ impl<'a> PrivacySettings<'a> {
     }
 
     pub fn set_biometric_enabled(&mut self, enabled: bool) -> Result<(), std::io::Error> {
-        self.store.set(SettingKey::PrivacyBiometricEnabled, SettingValue::Bool(enabled))
+        self.store.set(
+            SettingKey::PrivacyBiometricEnabled,
+            SettingValue::Bool(enabled),
+        )
     }
 
     /// Default trust tier for new apps (1=Personal, 2=Family, 3=Institutional, 4=Guest)

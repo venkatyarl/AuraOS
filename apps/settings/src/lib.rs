@@ -8,11 +8,11 @@
 //! - Accessibility: fonts, contrast, voice speed
 //! - About: version, update, hardware info
 
-pub mod display;
-pub mod privacy;
-pub mod fabric;
-pub mod companion;
 pub mod accessibility;
+pub mod companion;
+pub mod display;
+pub mod fabric;
+pub mod privacy;
 pub mod store;
 
-pub use store::{SettingsStore, SettingKey, SettingValue};
+pub use store::{SettingKey, SettingValue, SettingsStore, default_settings};

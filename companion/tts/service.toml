@@ -1,0 +1,14 @@
+name = "aura-tts"
+binary = "aura-tts"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS TTS Service — text-to-speech"
+exec = "/opt/auraos/bin/aura-tts"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 30
+critical = false
+phase = "companion"

@@ -1,0 +1,14 @@
+name = "aura-context"
+binary = "aura-context"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Predictive Context Engine — builds user context graph and publishes context changes"
+exec = "/opt/auraos/bin/aura-context"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "always"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

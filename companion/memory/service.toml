@@ -1,0 +1,14 @@
+name = "aura-memory"
+binary = "aura-memory"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Companion Memory — persistent memory store"
+exec = "/opt/auraos/bin/aura-memory"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "companion"

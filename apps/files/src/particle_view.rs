@@ -91,20 +91,33 @@ mod tests {
 
     #[test]
     fn kind_from_extension() {
-        assert_eq!(ParticleDisplayKind::from_extension("png"), ParticleDisplayKind::Image);
-        assert_eq!(ParticleDisplayKind::from_extension("RS"), ParticleDisplayKind::Code);
-        assert_eq!(ParticleDisplayKind::from_extension("xyz"), ParticleDisplayKind::Unknown);
+        assert_eq!(
+            ParticleDisplayKind::from_extension("png"),
+            ParticleDisplayKind::Image
+        );
+        assert_eq!(
+            ParticleDisplayKind::from_extension("RS"),
+            ParticleDisplayKind::Code
+        );
+        assert_eq!(
+            ParticleDisplayKind::from_extension("xyz"),
+            ParticleDisplayKind::Unknown
+        );
     }
 
     #[test]
     fn display_size() {
         let p = ParticleView {
-            id: "x".into(), name: "test".into(),
+            id: "x".into(),
+            name: "test".into(),
             kind: ParticleDisplayKind::Document,
             size_bytes: 1_536_000,
-            created_at: 0, modified_at: 0,
-            tags: vec![], trust_zone: "personal".into(),
-            preview: None, location: ParticleLocation::LocalDefs,
+            created_at: 0,
+            modified_at: 0,
+            tags: vec![],
+            trust_zone: "personal".into(),
+            preview: None,
+            location: ParticleLocation::LocalDefs,
         };
         assert_eq!(p.display_size(), "1.5 MB");
     }

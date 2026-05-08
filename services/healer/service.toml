@@ -1,0 +1,14 @@
+name = "aura-healer"
+binary = "aura-healer"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Self-Healing Service — monitors all services, auto-remediates failures"
+exec = "/opt/auraos/bin/aura-healer"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "always"
+startup_timeout_secs = 5
+critical = true
+phase = "boot"

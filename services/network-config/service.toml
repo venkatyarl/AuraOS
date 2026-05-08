@@ -1,0 +1,14 @@
+name = "aura-network-config"
+binary = "aura-network-config"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Network Config — WiFi, DHCP, DNS management"
+exec = "/opt/auraos/bin/aura-network-config"
+args = []
+env = {}
+depends_on = ["aura-bus", "aura-network"]
+restart = "always"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

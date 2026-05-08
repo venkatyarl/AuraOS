@@ -1,0 +1,14 @@
+name = "aura-network"
+binary = "aura-network"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Network Service — connectivity monitoring"
+exec = "/opt/auraos/bin/aura-network"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "always"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

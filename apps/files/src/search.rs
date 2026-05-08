@@ -35,7 +35,10 @@ pub struct DateRange {
 
 impl SearchQuery {
     pub fn new(text: impl Into<String>) -> Self {
-        Self { text: text.into(), ..Default::default() }
+        Self {
+            text: text.into(),
+            ..Default::default()
+        }
     }
 
     pub fn is_empty(&self) -> bool {

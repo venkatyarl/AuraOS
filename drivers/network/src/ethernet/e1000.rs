@@ -63,7 +63,7 @@ pub struct TxDescriptor {
 pub struct E1000Driver {
     mmio_base: usize,
     mac_address: [u8; 6],
-    link_up: bool,
+
 }
 
 impl E1000Driver {
@@ -71,12 +71,6 @@ impl E1000Driver {
     fn read_reg(&self, offset: u32) -> u32 {
         let addr = (self.mmio_base + offset as usize) as *const u32;
         unsafe { core::ptr::read_volatile(addr) }
-    }
-    
-    /// Write a register to MMIO space
-    fn write_reg(&self, offset: u32, value: u32) {
-        let addr = (self.mmio_base + offset as usize) as *mut u32;
-        unsafe { core::ptr::write_volatile(addr, value) }
     }
     
     /// Read MAC address from EEPROM

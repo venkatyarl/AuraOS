@@ -1,37 +1,40 @@
-//! AuraOS Init — PID 1 Service Manager
-//!
-//! Phase 1 (Ubuntu): runs as a regular process, starts AuraOS services
-//!                   alongside systemd. Not PID 1 yet.
-//! Phase 2 (Ubuntu): replaces systemd as PID 1. Ubuntu kernel only.
-//! Phase 4 (AuraOS): runs as PID 1 on the AuraOS kernel. No systemd.
-//!
-//! Responsibilities:
-//! - Start AuraOS services in dependency order
-//! - Monitor services, restart on crash
-//! - Handle OS signals (shutdown, reboot, suspend)
-//! - Manage user session lifecycle
+//! AuraOS Init — service manager and PID 1 replacement
 
-pub mod service;
-pub mod supervisor;
-pub mod signal;
 pub mod boot_sequence;
-
-pub use service::{Service, ServiceState, ServiceConfig};
-pub use supervisor::Supervisor;
-pub use boot_sequence::BootSequence;
+pub mod ctl;
+pub mod dependency_graph;
+pub mod logging;
+pub mod runlevel;
+pub mod service;
+pub mod signal;
+pub mod socket_activation;
+pub mod supervisor;
 
 use thiserror::Error;
 
-#[derive(Debug, Error)]
+#[derive(Error, Debug)]
 pub enum InitError {
-    #[error("Service '{0}' failed to start: {1}")]
+    #[error("service start failed: {0} — {1}")]
     StartFailed(String, String),
-    #[error("Service '{0}' crashed (exit code: {1})")]
-    ServiceCrashed(String, i32),
-    #[error("Dependency '{0}' not satisfied for service '{1}'")]
+
+    #[error("service stop failed: {0} — {1}")]
+    StopFailed(String, String),
+
+    #[error("dependency failed: {0} (required by {1})")]
     DependencyFailed(String, String),
+
+    #[error("config read failed: {0} — {1}")]
+    ConfigRead(String, String),
+
+    #[error("config parse failed: {0} — {1}")]
+    ConfigParse(String, String),
+
     #[error("IO error: {0}")]
-    Io(String),
-    #[error("Signal error: {0}")]
-    Signal(String),
+    Io(#[from] std::io::Error),
+
+    #[error("mount error: {0}")]
+    Mount(String),
+
+    #[error("reboot error: {0}")]
+    Reboot(String),
 }

@@ -1,0 +1,14 @@
+name = "aura-bundle-manager"
+binary = "aura-bundle-manager"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Bundle Manager — app packaging, install, sandbox"
+exec = "/opt/auraos/bin/aura-bundle-manager"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "always"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

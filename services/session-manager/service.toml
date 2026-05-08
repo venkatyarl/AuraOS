@@ -1,0 +1,14 @@
+name = "aura-session-manager"
+binary = "aura-session-manager"
+description = "AuraOS Session Manager — user session lifecycle"
+capabilities = ["BusPublish", "BusSubscribe"]
+bus_topics = ["session.*"]
+user = "aura"
+exec = "/opt/auraos/bin/aura-session-manager"
+args = []
+env = {}
+depends_on = ["aura-bus", "aura-user-manager"]
+restart = "always"
+startup_timeout_secs = 5
+critical = true
+phase = "services"

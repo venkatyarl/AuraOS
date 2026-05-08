@@ -1,0 +1,14 @@
+name = "aura-clipboard"
+binary = "aura-clipboard"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Clipboard Service — shared copy/paste between apps"
+exec = "/opt/auraos/bin/aura-clipboard"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "always"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

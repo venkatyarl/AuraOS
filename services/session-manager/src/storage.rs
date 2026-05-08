@@ -1,8 +1,8 @@
 //! Session persistence — save/load hibernated sessions
 
-use crate::{FrozenSurface, SessionState, UserSession};
+use crate::{FrozenSurface, UserSession};
 use serde::{Deserialize, Serialize};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 /// Serializable snapshot of a session for disk storage
 #[derive(Serialize, Deserialize, Debug)]
@@ -38,6 +38,12 @@ impl SessionStorage {
         let base_dir = base_dir.into();
         std::fs::create_dir_all(&base_dir)?;
         Ok(Self { base_dir })
+    }
+
+    /// Create storage without verifying the directory exists.
+    /// Used as a last-resort fallback when all directories fail.
+    pub fn new_unchecked(base_dir: impl Into<PathBuf>) -> Self {
+        Self { base_dir: base_dir.into() }
     }
 
     /// Save a session snapshot to disk (hibernation)

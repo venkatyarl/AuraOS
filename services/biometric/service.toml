@@ -1,0 +1,14 @@
+name = "aura-biometric"
+binary = "aura-biometric"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Biometric Service — multi-modal identity"
+exec = "/opt/auraos/bin/aura-biometric"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

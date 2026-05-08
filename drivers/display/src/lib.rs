@@ -24,7 +24,7 @@ pub enum ConnectorType {
     Internal,    // Laptop screen
     HDMI,
     DisplayPort,
-    USB_C,
+    UsbC,
     VGA,
     DVI,
     Virtual,     // QEMU/VM

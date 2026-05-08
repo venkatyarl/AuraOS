@@ -1,0 +1,14 @@
+name = "aura-semantic-fs"
+binary = "aura-semantic-fs"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Semantic File System — content indexing and natural language search"
+exec = "/opt/auraos/bin/aura-semantic-fs"
+args = []
+env = {}
+depends_on = ["aura-bus", "aura-vfs"]
+restart = "always"
+startup_timeout_secs = 10
+critical = false
+phase = "services"

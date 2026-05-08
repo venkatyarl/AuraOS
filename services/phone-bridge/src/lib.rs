@@ -30,7 +30,7 @@ pub struct ConnectedPhone {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PhonePlatform {
     Android,
-    iOS,
+    IOs,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

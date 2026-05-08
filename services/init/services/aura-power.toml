@@ -1,0 +1,10 @@
+name = "aura-power"
+description = "AuraOS Power Management — battery, thermal, backlight"
+exec = "/opt/auraos/bin/aura-power"
+args = []
+env = {}
+depends_on = []
+restart = "always"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

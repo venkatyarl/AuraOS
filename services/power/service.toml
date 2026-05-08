@@ -1,0 +1,14 @@
+name = "aura-power"
+binary = "aura-power"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Power Service — replaces systemd-logind + UPower"
+exec = "/opt/auraos/bin/aura-power"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "always"
+startup_timeout_secs = 5
+critical = true
+phase = "services"

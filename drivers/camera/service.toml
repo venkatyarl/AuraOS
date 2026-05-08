@@ -1,0 +1,14 @@
+name = "aura-camera"
+binary = "aura-camera"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Camera Driver — V4L2 video capture"
+exec = "/opt/auraos/bin/aura-camera"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "drivers"

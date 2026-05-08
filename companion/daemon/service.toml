@@ -1,0 +1,14 @@
+name = "aura-companion"
+binary = "aura-companion"
+description = "AuraOS Companion Daemon — orchestrates LLM, Whisper, TTS, intents, and memory"
+capabilities = ["BusPublish", "BusSubscribe", "Network"]
+bus_topics = ["companion.*", "intent.*", "voice.*"]
+user = "aura"
+exec = "/opt/auraos/bin/aura-companion"
+args = []
+env = {}
+depends_on = ["aura-bus", "aura-llm-server"]
+restart = "always"
+startup_timeout_secs = 30
+critical = false
+phase = "services"

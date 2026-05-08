@@ -1,0 +1,14 @@
+name = "aura-update"
+binary = "aura-update"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Update Service — check, download, apply system updates"
+exec = "/opt/auraos/bin/aura-update"
+args = []
+env = {}
+depends_on = ["aura-bus", "aura-network"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

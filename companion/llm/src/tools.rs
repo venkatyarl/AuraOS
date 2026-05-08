@@ -96,12 +96,12 @@ pub fn system_tools() -> Vec<Tool> {
         },
         Tool {
             name: "system_setting".into(),
-            description: "Read or change an OS setting".into(),
+            description: "Read or change any AuraOS system setting. Domain.key format. Available domains: display (brightness, night_mode), audio (volume, mute), network (wifi, dns), power (profile), idle (timeout), settings (any store key), bluetooth (scan), clipboard (set), usb (eject), update (check, apply, channel), bundle (install, uninstall), llm (load, unload), session (lock, logout)".into(),
             parameters: vec![
                 ToolParam {
                     name: "setting".into(),
                     param_type: "string".into(),
-                    description: "Setting key (e.g. display.brightness, network.wifi)".into(),
+                    description: "Setting key in domain.key format (e.g. display.brightness=75, audio.volume=50, network.wifi=MyNetwork, power.profile=balanced, update.channel=stable, llm.load=llama-3.2-3b)".into(),
                     required: true,
                 },
                 ToolParam {
@@ -109,6 +109,18 @@ pub fn system_tools() -> Vec<Tool> {
                     param_type: "string".into(),
                     description: "New value (omit to read current value)".into(),
                     required: false,
+                },
+            ],
+        },
+        Tool {
+            name: "query_state".into(),
+            description: "Query any AuraOS system state. Available keys: time, date, uptime, battery, thermal, power, display, audio, network, bluetooth, notifications, clipboard, idle, usb, bundles, updates, llm, presence, time_sync".into(),
+            parameters: vec![
+                ToolParam {
+                    name: "key".into(),
+                    param_type: "string".into(),
+                    description: "State key to query".into(),
+                    required: true,
                 },
             ],
         },

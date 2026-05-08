@@ -114,13 +114,13 @@ pub struct ModelData {
 /// Known fleet endpoints — mirrors ForgeFleet fleet config
 pub fn fleet_endpoints() -> Vec<ModelEndpoint> {
     vec![
-        // Local (the Aura node itself when running on-device)
+        // Local LLM server (aura-llm-server + llama.cpp, auto-detects hardware)
         ModelEndpoint::new(
             "local",
-            "http://localhost:55000",
+            "http://localhost:8080",
             "local-model",
             8192,
-            true,
+            false,  // local models may not support tools
             NodeCapacity::Local,
         ),
         // James — Mac mini 64GB, highest capacity

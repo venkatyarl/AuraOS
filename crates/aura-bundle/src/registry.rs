@@ -1,6 +1,6 @@
 //! Bundle registry — tracks installed bundles
 
-use crate::{BundleError, InstallTarget};
+use crate::BundleError;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -18,6 +18,15 @@ pub struct InstalledBundle {
     pub has_hub: bool,
     /// SHA-256 of the original .aura file
     pub content_hash: String,
+    /// Capabilities granted to this bundle (from manifest + user approval)
+    #[serde(default)]
+    pub capabilities: Vec<String>,
+    /// Bus topics this bundle publishes
+    #[serde(default)]
+    pub bus_publishes: Vec<String>,
+    /// Bus topics this bundle subscribes to
+    #[serde(default)]
+    pub bus_subscribes: Vec<String>,
 }
 
 /// Registry of all installed bundles

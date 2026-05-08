@@ -1,0 +1,30 @@
+[package]
+name = "aura-caps"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "AuraOS Capability-Based Security — fine-grained runtime permissions"
+
+[[bin]]
+name = "aura-caps"
+path = "src/main.rs"
+
+[lib]
+name = "aura_caps"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+log = "0.4"
+env_logger = "0.11"
+chrono = "0.4"
+thiserror = "1"
+ed25519-dalek = "2"
+sha2 = "0.10"
+hex = "0.4"
+rand = "0.8"
+
+# AuraOS integration
+aura-bus = { path = "../../crates/aura-bus" }

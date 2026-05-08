@@ -5,7 +5,6 @@ use crate::{
     UserSession, now_secs,
 };
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
 
 /// The single global session manager
 pub struct SessionManager {
@@ -184,6 +183,31 @@ impl SessionManager {
     /// All session IDs
     pub fn session_ids(&self) -> Vec<&str> {
         self.sessions.keys().map(|s| s.as_str()).collect()
+    }
+
+    /// Whether a session exists for this user
+    pub fn has_session(&self, user_id: &str) -> bool {
+        self.sessions.contains_key(user_id)
+    }
+
+    /// Get the active user ID
+    pub fn active_user(&self) -> Option<&str> {
+        self.active_user.as_deref()
+    }
+
+    /// Suspend the currently active session (user walked away)
+    pub fn suspend_active(&mut self) {
+        if let Some(ref user_id) = self.active_user.clone() {
+            if let Some(session) = self.sessions.get_mut(user_id) {
+                session.state = SessionState::Suspended;
+                self.event_tx.send(SessionEvent::Suspended {
+                    user_id: user_id.clone(),
+                    reason: SuspendReason::Manual,
+                }).ok();
+                log::info!("Session suspended (presence away): {user_id}");
+            }
+            self.active_user = None;
+        }
     }
 
     fn emit(&self, event: SessionEvent) {

@@ -1,0 +1,14 @@
+name = "aura-action-runtime"
+binary = "aura-action-runtime"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Action Runtime — intent to command execution"
+exec = "/opt/auraos/bin/aura-action-runtime"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

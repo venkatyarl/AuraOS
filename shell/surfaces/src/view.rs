@@ -1,7 +1,7 @@
 //! View — the core building block of AuraOS UI
 //! Views compose to form complete surfaces.
 
-use super::{Alignment, EdgeInsets, Size};
+use super::{Alignment, EdgeInsets};
 
 /// The View enum — every UI element is a View
 #[derive(Debug, Clone)]

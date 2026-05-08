@@ -1,0 +1,14 @@
+name = "aura-vision"
+binary = "aura-vision"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Vision — AI-powered visual intelligence"
+exec = "/opt/auraos/bin/aura-vision"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

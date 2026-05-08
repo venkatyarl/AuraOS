@@ -1,0 +1,31 @@
+[package]
+name = "aura-mesh"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "AuraOS Federated Device Mesh — P2P device sync and capability sharing"
+
+[[bin]]
+name = "aura-mesh"
+path = "src/main.rs"
+
+[lib]
+name = "aura_mesh"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+log = "0.4"
+env_logger = "0.11"
+chrono = "0.4"
+thiserror = "1"
+base64 = "0.22"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand = "0.8"
+uuid = { version = "1", features = ["v4"] }
+gethostname = "0.4"
+
+# AuraOS integration
+aura-bus = { path = "../../crates/aura-bus" }

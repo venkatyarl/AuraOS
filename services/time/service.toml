@@ -1,0 +1,14 @@
+name = "aura-time"
+binary = "aura-time"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Time Service — NTP sync replacing systemd-timesyncd"
+exec = "/opt/auraos/bin/aura-time"
+args = []
+env = {}
+depends_on = ["aura-network"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

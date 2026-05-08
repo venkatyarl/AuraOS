@@ -1,6 +1,6 @@
 //! Network connectivity status monitoring
 
-use crate::interface::{NetworkInterface, InterfaceKind, InterfaceState};
+use crate::interface::NetworkInterface;
 
 /// Overall network connectivity level
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

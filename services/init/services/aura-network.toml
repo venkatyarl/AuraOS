@@ -1,0 +1,10 @@
+name = "aura-network"
+description = "AuraOS network service"
+exec = "/opt/auraos/bin/aura-network"
+args = []
+env = {}
+depends_on = []
+restart = "on_failure"
+startup_timeout_secs = 10
+critical = false
+phase = "network"

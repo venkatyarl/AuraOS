@@ -1,0 +1,14 @@
+name = "aura-presence"
+binary = "aura-presence"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Presence Service — detects who is at the computer"
+exec = "/opt/auraos/bin/aura-presence"
+args = []
+env = {}
+depends_on = ["aura-bus", "aura-vision", "aura-biometric"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

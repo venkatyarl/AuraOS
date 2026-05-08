@@ -1,0 +1,128 @@
+#!/bin/bash
+# AuraOS Session Launcher
+# Replaces the traditional desktop environment with the AuraOS shell.
+#
+# This script is the entry point for the AuraOS user session.
+# It starts all core services and the visual shell.
+
+set -e
+
+export AURAOS_HOME="/opt/auraos"
+export AURAOS_BIN="$AURAOS_HOME/bin"
+export AURAOS_SETTINGS="$AURAOS_HOME/settings"
+export PATH="$AURAOS_BIN:$PATH"
+export RUST_LOG="${RUST_LOG:-info}"
+
+# Detect display environment
+if [ -z "$DISPLAY" ]; then
+    export DISPLAY=:1
+fi
+
+# Ensure runtime directories exist
+mkdir -p /run/auraos /tmp/aura-voice "$AURAOS_SETTINGS"
+
+# Set up Wayland runtime directory
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/aura-runtime}"
+mkdir -p "$XDG_RUNTIME_DIR"
+
+# ── Session banner ───────────────────────────────────────────────────────────
+echo ""
+echo "╔══════════════════════════════════════════════════════════════╗"
+echo "║                                                              ║"
+echo "║   █████╗ ██╗   ██╗██████╗  █████╗  ██████╗ ███████╗         ║"
+echo "║  ██╔══██╗██║   ██║██╔══██╗██╔══██╗██╔═══██╗██╔════╝         ║"
+echo "║  ███████║██║   ██║██████╔╝███████║██║   ██║███████╗         ║"
+echo "║  ██╔══██║██║   ██║██╔══██╗██╔══██║██║   ██║╚════██║         ║"
+echo "║  ██║  ██║╚██████╔╝██║  ██║██║  ██║╚██████╔╝███████║         ║"
+echo "║  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝         ║"
+echo "║                                                              ║"
+echo "║         The AI-Native Operating System    v0.4               ║"
+echo "║                                                              ║"
+echo "╚══════════════════════════════════════════════════════════════╝"
+echo ""
+
+# ── Cleanup on exit ──────────────────────────────────────────────────────────
+cleanup() {
+    echo ""
+    echo "[aura-session] Shutting down AuraOS services..."
+    pkill -f aura-shell 2>/dev/null || true
+    pkill -f aura-compositor 2>/dev/null || true
+    pkill -f aura-companion 2>/dev/null || true
+    pkill -f aura-action-runtime 2>/dev/null || true
+    pkill -f aura-bus 2>/dev/null || true
+    echo "[aura-session] Session ended."
+}
+trap cleanup EXIT INT TERM
+
+# ── Start core services ──────────────────────────────────────────────────────
+
+echo "[aura-session] Starting AuraOS services..."
+
+# 1. Event Bus (inter-service communication)
+if command -v aura-bus >/dev/null 2>&1; then
+    echo "  → aura-bus"
+    aura-bus &
+    BUS_PID=$!
+    sleep 0.5
+fi
+
+# 2. Action Runtime (executes intents)
+if command -v aura-action-runtime >/dev/null 2>&1; then
+    echo "  → aura-action-runtime"
+    aura-action-runtime &
+    ACTION_PID=$!
+fi
+
+# 3. AI Companion (voice, intent, LLM)
+# Auto-detect best mode: voice (mic) → voice-simulate (text) → agent (headless)
+if [ -z "${AURA_COMPANION_MODE}" ]; then
+    # Check for microphone
+    if command -v arecord >/dev/null 2>&1 && arecord -l 2>/dev/null | grep -q "card"; then
+        COMPANION_MODE="voice"
+    elif [ -f /opt/auraos/models/ggml-tiny.en.bin ]; then
+        # Have whisper model but maybe no mic — try voice with file fallback
+        COMPANION_MODE="voice"
+    else
+        COMPANION_MODE="voice-simulate"
+    fi
+else
+    COMPANION_MODE="${AURA_COMPANION_MODE}"
+fi
+
+if command -v aura-companion >/dev/null 2>&1; then
+    echo "  → aura-companion (--$COMPANION_MODE)"
+    aura-companion --"$COMPANION_MODE" &
+    COMPANION_PID=$!
+fi
+
+# Give services time to initialize
+sleep 1
+
+# ── Start Wayland Compositor ─────────────────────────────────────────────────
+# The compositor is the display server. It must start before the shell
+# so that apps have a Wayland socket to connect to.
+
+export WAYLAND_DISPLAY="aura-wayland.sock"
+
+if command -v aura-compositor >/dev/null 2>&1; then
+    echo "  → aura-compositor (headless)"
+    aura-compositor --headless &
+    COMPOSITOR_PID=$!
+    sleep 1
+    echo "[aura-session] Wayland socket: $WAYLAND_DISPLAY"
+fi
+
+echo "[aura-session] Services ready. Starting shell..."
+echo ""
+
+# ── Start visual shell ───────────────────────────────────────────────────────
+# The shell is the user's window into AuraOS. It runs fullscreen and
+# manages the ambient desktop, command bar, and surface overlays.
+
+if command -v aura-shell >/dev/null 2>&1; then
+    exec aura-shell
+else
+    echo "[aura-session] ERROR: aura-shell not found in $AURAOS_BIN"
+    echo "[aura-session] Falling back to terminal..."
+    exec x-terminal-emulator
+fi

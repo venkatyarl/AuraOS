@@ -1,0 +1,14 @@
+name = "aura-computer-use"
+binary = "aura-computer-use"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Native Computer-Use Agent — screen-aware agent that acts via bus messages"
+exec = "/opt/auraos/bin/aura-computer-use"
+args = []
+env = {}
+depends_on = ["aura-bus", "aura-context", "aura-memory-v2", "aura-action-runtime"]
+restart = "on_failure"
+startup_timeout_secs = 10
+critical = false
+phase = "services"

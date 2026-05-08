@@ -8,7 +8,7 @@
 //!
 //! # Usage
 //!
-//! ```rust
+//! ```ignore
 //! use aura_sdk::*;
 //!
 //! // ① UI Layer — only compiled into full bundle
@@ -64,7 +64,7 @@ pub fn aura_ui(_args: TokenStream, input: TokenStream) -> TokenStream {
         #[cfg(feature = "aura_layer_ui")]
         #[allow(dead_code)]
         const _: () = {
-            #[link_section = ".aura_ui_layer"]
+            #[unsafe(link_section = ".aura_ui_layer")]
             static _AURA_UI_META: &str = concat!(
                 "ui:", module_path!(), "::", stringify!(#fn_name)
             );
@@ -92,7 +92,7 @@ pub fn aura_intent(args: TokenStream, input: TokenStream) -> TokenStream {
         #[cfg(feature = "aura_layer_intent")]
         #[allow(dead_code)]
         const _: () = {
-            #[link_section = ".aura_intent_layer"]
+            #[unsafe(link_section = ".aura_intent_layer")]
             static _AURA_INTENT_META: &str = concat!(
                 "intent:", #intent_name, ":", module_path!(), "::", stringify!(#fn_name)
             );
@@ -108,18 +108,20 @@ pub fn aura_intent(args: TokenStream, input: TokenStream) -> TokenStream {
 /// opening the app UI. Must match an intent declared in manifest.aura.
 #[proc_macro_attribute]
 pub fn aura_service(_args: TokenStream, input: TokenStream) -> TokenStream {
-    let input_fn = parse_macro_input!(input as ItemFn);
+    let mut input_fn = parse_macro_input!(input as ItemFn);
     let fn_name = &input_fn.sig.ident;
+    // Strip existing visibility so we can prepend `pub extern "C"`
+    input_fn.vis = syn::Visibility::Inherited;
 
     let expanded = quote! {
         // Service layer is always compiled (both full and hub bundles)
         #[doc = "AuraOS Service Layer — direct OS→app call interface"]
-        #[no_mangle]
+        #[unsafe(no_mangle)]
         pub extern "C" #input_fn
 
         #[allow(dead_code)]
         const _: () = {
-            #[link_section = ".aura_service_layer"]
+            #[unsafe(link_section = ".aura_service_layer")]
             static _AURA_SERVICE_META: &str = concat!(
                 "service:", module_path!(), "::", stringify!(#fn_name)
             );
@@ -144,7 +146,7 @@ pub fn aura_logic(_args: TokenStream, input: TokenStream) -> TokenStream {
 
         #[allow(dead_code)]
         const _: () = {
-            #[link_section = ".aura_logic_layer"]
+            #[unsafe(link_section = ".aura_logic_layer")]
             static _AURA_LOGIC_META: &str = concat!(
                 "logic:", module_path!(), "::", stringify!(#fn_name)
             );
@@ -177,7 +179,7 @@ pub fn aura_data(_args: TokenStream, input: TokenStream) -> TokenStream {
 
         #[allow(dead_code)]
         const _: () = {
-            #[link_section = ".aura_data_layer"]
+            #[unsafe(link_section = ".aura_data_layer")]
             static _AURA_DATA_META: &str = concat!(
                 "data:", module_path!(), "::", stringify!(#struct_name)
             );

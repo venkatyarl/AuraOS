@@ -22,7 +22,6 @@ pub use installer::{BundleInstaller, InstallOptions, InstallResult};
 pub use registry::{BundleRegistry, InstalledBundle};
 pub use verify::BundleVerifier;
 
-use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 // ── Bundle location ───────────────────────────────────────────────────────────

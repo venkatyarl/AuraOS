@@ -19,7 +19,8 @@ impl<'a> FabricSettings<'a> {
     }
 
     pub fn set_enabled(&mut self, enabled: bool) -> Result<(), std::io::Error> {
-        self.store.set(SettingKey::FabricEnabled, SettingValue::Bool(enabled))
+        self.store
+            .set(SettingKey::FabricEnabled, SettingValue::Bool(enabled))
     }
 
     pub fn auto_connect_hubs(&self) -> bool {
@@ -48,7 +49,13 @@ impl<'a> FabricSettings<'a> {
     pub fn trusted_hubs(&self) -> Vec<String> {
         self.store
             .get(&SettingKey::FabricTrustedHubs)
-            .and_then(|v| if let SettingValue::StringList(l) = v { Some(l.clone()) } else { None })
+            .and_then(|v| {
+                if let SettingValue::StringList(l) = v {
+                    Some(l.clone())
+                } else {
+                    None
+                }
+            })
             .unwrap_or_default()
     }
 
@@ -58,6 +65,9 @@ impl<'a> FabricSettings<'a> {
         if !hubs.contains(&name) {
             hubs.push(name);
         }
-        self.store.set(SettingKey::FabricTrustedHubs, SettingValue::StringList(hubs))
+        self.store.set(
+            SettingKey::FabricTrustedHubs,
+            SettingValue::StringList(hubs),
+        )
     }
 }

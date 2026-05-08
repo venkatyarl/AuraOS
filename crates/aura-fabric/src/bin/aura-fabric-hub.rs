@@ -8,10 +8,9 @@
 //! Usage: aura-fabric-hub [--bind 0.0.0.0:51900] [--hub-name marcus]
 
 use aura_fabric::protocol::{
-    FabricConn, FabricError, FabricMsgType, Frame, HelloAckPayload, HelloPayload,
-    InvokeErrPayload, InvokeOkPayload, InvokePayload, StatusPayload, FABRIC_PORT,
+    FabricConn, FabricError, FabricMsgType, HelloAckPayload, HelloPayload,
+    InvokeErrPayload, InvokeOkPayload, InvokePayload, FABRIC_PORT,
 };
-use std::collections::HashMap;
 use std::net::{SocketAddr, TcpListener};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

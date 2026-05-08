@@ -29,6 +29,8 @@ pub struct AuraManifest {
     pub app: AppMeta,
     pub layers: LayerConfig,
     pub intents: HashMap<String, IntentDecl>,
+    pub capabilities: CapabilityDecl,
+    pub bus: BusDecl,
     pub trust: TrustPolicy,
     pub security: SecurityPolicy,
     pub fabric: FabricConfig,
@@ -180,6 +182,32 @@ fn default_trust_tier() -> u8 { 1 }
 
 // ── Security Policy ───────────────────────────────────────────────────────────
 
+// ── Capability Declaration ───────────────────────────────────────────────────
+
+/// What capabilities this app needs — shown to user at install time
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct CapabilityDecl {
+    /// Required capabilities — installation fails if user denies these
+    #[serde(default)]
+    pub required: Vec<String>,
+    /// Optional capabilities — app works without them
+    #[serde(default)]
+    pub optional: Vec<String>,
+}
+
+// ── Bus Declaration ───────────────────────────────────────────────────────────
+
+/// What bus topics this app publishes and subscribes to
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct BusDecl {
+    /// Topics this app publishes events to
+    #[serde(default)]
+    pub publishes: Vec<String>,
+    /// Topics this app subscribes to for events
+    #[serde(default)]
+    pub subscribes: Vec<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecurityPolicy {
     /// Block screenshots when running in agent mode
@@ -296,6 +324,14 @@ no_clipboard_in_agent_mode = true
 audit_all_network_calls = true
 enforce_network_scope_in_agent_mode = true
 use_payment_vault = true
+
+[capabilities]
+required = ["fs.read", "network"]
+optional = ["camera"]
+
+[bus]
+publishes = ["app.*"]
+subscribes = ["system.*"]
 
 [fabric]
 hub_bundle_id = "com.southwest.flights-hub"

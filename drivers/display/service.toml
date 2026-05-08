@@ -1,0 +1,14 @@
+name = "aura-display-driver"
+binary = "aura-display-driver"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Display Driver — backlight and resolution control"
+exec = "/opt/auraos/bin/aura-display-driver"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "drivers"

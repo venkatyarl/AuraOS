@@ -1,0 +1,14 @@
+name = "aura-phone-bridge"
+binary = "aura-phone-bridge"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Phone Bridge — seamless phone integration"
+exec = "/opt/auraos/bin/aura-phone-bridge"
+args = []
+env = {}
+depends_on = ["aura-bus", "aura-bluetooth"]
+restart = "on_failure"
+startup_timeout_secs = 10
+critical = false
+phase = "services"

@@ -1,0 +1,14 @@
+name = "aura-llm-server"
+binary = "aura-llm-server"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS LLM Server — multi-model inference with hardware auto-detection"
+exec = "/opt/auraos/bin/aura-llm-server"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 30
+critical = false
+phase = "services"

@@ -4,7 +4,7 @@
 //! The AuraOS build toolchain uses this to generate both
 //! `app.aura` and `app-hub.aura` from a single source.
 
-use crate::{AuraManifest, BundleFlavor};
+use crate::AuraManifest;
 
 pub struct SplitResult {
     pub full: AuraManifest,
@@ -81,6 +81,14 @@ agent_mode = true
 headless_mode = true
 
 [security]
+
+[capabilities]
+required = []
+optional = []
+
+[bus]
+publishes = []
+subscribes = []
 
 [fabric]
 "#;

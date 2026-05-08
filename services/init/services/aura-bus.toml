@@ -1,0 +1,10 @@
+name = "aura-bus"
+description = "AuraOS inter-service event bus"
+exec = "/opt/auraos/bin/aura-bus"
+args = []
+env = {}
+depends_on = []
+restart = "always"
+startup_timeout_secs = 5
+critical = true
+phase = "network"

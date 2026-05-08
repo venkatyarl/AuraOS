@@ -1,15 +1,15 @@
 //! Scene graph for the compositor
 //! Manages the spatial relationship between all surfaces.
 
-use super::{Surface, SurfaceId, Rect};
+use super::{Surface, SurfaceId};
 
 /// The scene graph containing all visible surfaces
 pub struct Scene {
     surfaces: Vec<Surface>,
-    screen_width: u32,
-    screen_height: u32,
+    _screen_width: u32,
+    _screen_height: u32,
     /// The ambient background color/gradient
-    background: Background,
+    _background: Background,
 }
 
 #[derive(Debug, Clone)]
@@ -48,9 +48,9 @@ impl Scene {
     pub fn new(width: u32, height: u32) -> Self {
         Self {
             surfaces: Vec::new(),
-            screen_width: width,
-            screen_height: height,
-            background: Background::default(),
+            _screen_width: width,
+            _screen_height: height,
+            _background: Background::default(),
         }
     }
 

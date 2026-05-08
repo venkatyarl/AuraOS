@@ -1,0 +1,23 @@
+[package]
+name = "aura-shell"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "aura-shell"
+path = "src/main.rs"
+
+[dependencies]
+winit = { version = "0.30", features = ["rwh_06"] }
+wgpu = { version = "24", features = ["glsl"] }
+pollster = "0.4"
+bytemuck = { version = "1.16", features = ["derive"] }
+log = "0.4"
+env_logger = "0.11"
+instant = "0.1"
+raw-window-handle = "0.6"
+fontdue = "0.9"
+
+# AuraOS integration
+aura-bus = { path = "../../crates/aura-bus" }
+serde_json = "1"

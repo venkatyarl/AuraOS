@@ -1,0 +1,14 @@
+name = "aura-voice"
+binary = "aura-voice"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Voice-Native Mode — wake word detection, continuous listening, hands-free"
+exec = "/opt/auraos/bin/aura-voice"
+args = []
+env = {}
+depends_on = ["aura-bus", "aura-audio", "aura-whisper", "aura-tts", "aura-intents"]
+restart = "always"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

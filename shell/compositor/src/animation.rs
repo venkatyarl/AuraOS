@@ -1,7 +1,7 @@
 //! Animation engine for smooth surface transitions
 //! All animations use 60fps+ rendering with GPU acceleration.
 
-use super::{Animation, AnimationKind, Easing};
+use super::{Animation, Easing};
 
 /// Evaluate easing function at time t (0.0 to 1.0)
 pub fn ease(easing: Easing, t: f32) -> f32 {

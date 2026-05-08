@@ -1,0 +1,14 @@
+name = "aura-microphone"
+binary = "aura-microphone"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Microphone Driver — ALSA audio capture"
+exec = "/opt/auraos/bin/aura-microphone"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "drivers"

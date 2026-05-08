@@ -7,9 +7,9 @@
 //! Views: Grid (visual preview), List (metadata), Timeline (by date), Semantic (by meaning)
 
 pub mod browser;
-pub mod search;
 pub mod particle_view;
+pub mod search;
 
-pub use browser::{FileBrowser, BrowserState, ViewMode, SortOrder};
-pub use search::SearchQuery;
+pub use browser::{BrowserEntry, BrowserState, FileBrowser, SortOrder, ViewMode};
 pub use particle_view::ParticleView;
+pub use search::SearchQuery;

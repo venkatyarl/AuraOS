@@ -1,0 +1,10 @@
+name = "aura-companion"
+description = "AuraOS AI companion — voice, intent, LLM"
+exec = "/opt/auraos/bin/aura-companion"
+args = ["--voice"]
+env = {}
+depends_on = ["aura-session"]
+restart = "on_failure"
+startup_timeout_secs = 30
+critical = false
+phase = "services"

@@ -1,0 +1,14 @@
+name = "aura-vfs"
+binary = "aura-vfs"
+capabilities = []
+bus_topics = []
+user = "aura"
+description = "AuraOS Virtual Filesystem — unified namespace"
+exec = "/opt/auraos/bin/aura-vfs"
+args = []
+env = {}
+depends_on = ["aura-bus"]
+restart = "on_failure"
+startup_timeout_secs = 5
+critical = false
+phase = "services"

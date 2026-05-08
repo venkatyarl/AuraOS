@@ -23,14 +23,12 @@ sudo apt-get update -y >> "$LOG" 2>&1
 sudo apt-get upgrade -y >> "$LOG" 2>&1
 
 # ── 2. Core dependencies ──────────────────────────────────────────────────────
-echo "[2/8] Installing core dependencies..."
+echo "[2/9] Installing core dependencies..."
 sudo apt-get install -y \
     build-essential \
     curl \
     git \
     openssh-server \
-    fuse3 \
-    libfuse3-dev \
     pkg-config \
     net-tools \
     htop \
@@ -42,15 +40,23 @@ sudo apt-get install -y \
     xorriso \
     mtools \
     qemu-system-x86 \
+    zfsutils-linux \
     >> "$LOG" 2>&1
 
+# ── 2.5 ZFS setup (optional, requires dedicated disk) ─────────────────────────
+echo "[2.5/9] ZFS tools installed."
+echo "  To create ZFS pool, run after setup:"
+echo "    sudo ./scripts/zfs-setup.sh /dev/sdX"
+echo "  Or for testing with a file:"
+echo "    sudo ./scripts/zfs-setup.sh --file"
+
 # ── 3. SSH server ─────────────────────────────────────────────────────────────
-echo "[3/8] Configuring SSH server..."
+echo "[3/9] Configuring SSH server..."
 sudo systemctl enable ssh
 sudo systemctl start ssh
 
 # ── 4. ForgeFleet SSH key ─────────────────────────────────────────────────────
-echo "[4/8] Installing ForgeFleet SSH key..."
+echo "[4/9] Installing ForgeFleet SSH key..."
 mkdir -p ~/.ssh
 chmod 700 ~/.ssh
 
@@ -66,7 +72,7 @@ fi
 chmod 600 ~/.ssh/authorized_keys
 
 # ── 5. Rust toolchain ─────────────────────────────────────────────────────────
-echo "[5/8] Installing Rust toolchain..."
+echo "[5/9] Installing Rust toolchain..."
 if ! command -v rustup &>/dev/null; then
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain nightly >> "$LOG" 2>&1
     source "$HOME/.cargo/env"
@@ -82,12 +88,12 @@ rustup component add rust-src llvm-tools-preview >> "$LOG" 2>&1
 rustup target add x86_64-unknown-none >> "$LOG" 2>&1
 
 # ── 6. AuraOS directory structure ─────────────────────────────────────────────
-echo "[6/8] Creating AuraOS deployment directories..."
+echo "[6/9] Creating AuraOS deployment directories..."
 sudo mkdir -p "$AURAOS_DIR"/{deploy,builds,logs,config,fuse}
 sudo chown -R "$AURAOS_USER":"$AURAOS_USER" "$AURAOS_DIR"
 
 # ── 7. Deploy receiver script ─────────────────────────────────────────────────
-echo "[7/8] Installing deploy receiver..."
+echo "[7/9] Installing deploy receiver..."
 cat > "$AURAOS_DIR/receive-deploy.sh" << 'DEPLOY_EOF'
 #!/bin/bash
 # Called by ForgeFleet after pushing a new AuraOS build
@@ -108,7 +114,7 @@ case "$COMPONENT" in
         ;;
     "defs-fuse")
         echo "  → Mounting DEFS filesystem via FUSE..."
-        # TODO: mount DEFS at /aurafs
+        # TODO: create OpenZFS pool and dataset for AuraOS
         ;;
     "agent-daemon")
         echo "  → Starting AuraOS agent daemon..."
@@ -130,13 +136,13 @@ DEPLOY_EOF
 chmod +x "$AURAOS_DIR/receive-deploy.sh"
 
 # ── 8. Report node info ───────────────────────────────────────────────────────
-echo "[8/8] Node info:"
+echo "[8/9] Node info:"
 echo ""
 echo "  Hostname : $(hostname)"
 echo "  IP (eth) : $(ip addr show | grep 'inet ' | grep -v '127.0.0.1' | awk '{print $2}' | cut -d/ -f1 | head -1)"
 echo "  User     : $AURAOS_USER"
 echo "  Rust     : $(source $HOME/.cargo/env && rustc --version)"
-echo "  FUSE     : $(fusermount3 --version 2>&1 | head -1)"
+echo "  ZFS      : $(zfs version 2>&1 | head -1 || echo 'not installed')"
 echo ""
 echo "======================================"
 echo " Setup complete! Give Venkat:"
