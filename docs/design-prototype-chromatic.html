@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuraOS 2.0 — Chromatic Edition</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;450;500;600&display=swap');
+
+:root {
+  /* Background Layers */
+  --deep-void: #060614;
+  --nebula-base: #0a0a1e;
+  --void-surface: #12122c;
+  --elevated: #1a1a3e;
+  --glass-base: rgba(30, 30, 80, 0.55);
+  --glass-tint: rgba(255, 255, 255, 0.05);
+  --surface-highlight: #2a2a5e;
+  --surface-glow: rgba(180, 160, 255, 0.08);
+
+  /* The Chromatic Suite — 6 Signature Accents */
+  --nebula-violet: #7B61FF;
+  --plasma-cyan: #00E5FF;
+  --solar-amber: #FF9F1C;
+  --neon-mint: #00F5A0;
+  --sapphire-azure: #2979FF;
+  --hot-magenta: #FF4D9E;
+
+  /* Glow Colors */
+  --glow-violet: rgba(123, 97, 255, 0.35);
+  --glow-cyan: rgba(0, 229, 255, 0.35);
+  --glow-amber: rgba(255, 159, 28, 0.35);
+  --glow-mint: rgba(0, 245, 160, 0.30);
+  --glow-azure: rgba(41, 121, 255, 0.30);
+  --glow-magenta: rgba(255, 77, 158, 0.35);
+
+  /* Semantic */
+  --success: #00F5A0;
+  --warning: #FFB800;
+  --error: #FF3366;
+  --info: #00E5FF;
+  --neutral: #8B8BFF;
+
+  /* Text */
+  --text-primary: #F0F0FF;
+  --text-secondary: #B4B4D2;
+  --text-muted: #64648C;
+  --text-inverse: #060614;
+
+  /* Spacing */
+  --space-xs: 4px; --space-sm: 8px; --space-md: 13px; --space-lg: 21px; --space-xl: 34px;
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-full: 999px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--deep-void);
+  color: var(--text-primary);
+  user-select: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DEEP FIELD BACKGROUND — 4 COLORFUL RIBBONS
+   ═══════════════════════════════════════════════════════════════ */
+
+.background {
+  position: fixed; inset: 0; z-index: -100;
+  background: var(--deep-void);
+  overflow: hidden;
+}
+
+.ribbon {
+  position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4;
+  animation: flow var(--duration) ease-in-out infinite;
+}
+
+.ribbon-1 { /* Violet */
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(123,97,255,0.35) 0%, transparent 70%);
+  top: 5%; left: 55%; --duration: 22s; animation-name: flow-1;
+}
+.ribbon-2 { /* Cyan */
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,229,255,0.30) 0%, transparent 70%);
+  top: 45%; left: 15%; --duration: 28s; animation-name: flow-2;
+}
+.ribbon-3 { /* Magenta */
+  width: 800px; height: 800px;
+  background: radial-gradient(circle, rgba(255,77,158,0.25) 0%, transparent 70%);
+  top: 25%; left: 35%; --duration: 32s; animation-name: flow-3;
+}
+.ribbon-4 { /* Mint */
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,245,160,0.20) 0%, transparent 70%);
+  top: 65%; left: 65%; --duration: 26s; animation-name: flow-4;
+}
+.ribbon-5 { /* Amber */
+  width: 550px; height: 550px;
+  background: radial-gradient(circle, rgba(255,159,28,0.22) 0%, transparent 70%);
+  top: 70%; left: 20%; --duration: 24s; animation-name: flow-5;
+}
+.ribbon-6 { /* Azure */
+  width: 650px; height: 650px;
+  background: radial-gradient(circle, rgba(41,121,255,0.22) 0%, transparent 70%);
+  top: 15%; left: 75%; --duration: 30s; animation-name: flow-6;
+}
+
+@keyframes flow-1 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  25% { transform: translate(60px,-40px) scale(1.1); }
+  50% { transform: translate(-30px,50px) scale(0.95); }
+  75% { transform: translate(40px,30px) scale(1.05); }
+}
+@keyframes flow-2 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(-50px,40px) scale(1.15); }
+  66% { transform: translate(30px,-60px) scale(0.9); }
+}
+@keyframes flow-3 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  20% { transform: translate(40px,50px) scale(1.2); }
+  40% { transform: translate(-60px,-20px) scale(0.85); }
+  60% { transform: translate(50px,-50px) scale(1.1); }
+  80% { transform: translate(-40px,40px) scale(0.95); }
+}
+@keyframes flow-4 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  50% { transform: translate(-70px,-50px) scale(1.3); }
+}
+@keyframes flow-5 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  25% { transform: translate(50px,30px) scale(1.1); }
+  75% { transform: translate(-40px,-20px) scale(0.95); }
+}
+@keyframes flow-6 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(30px,-60px) scale(1.2); }
+  66% { transform: translate(-50px,40px) scale(0.9); }
+}
+
+.noise {
+  position: fixed; inset: 0; z-index: -99; opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.vignette {
+  position: fixed; inset: 0; z-index: -98;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(6,6,20,0.7) 100%);
+  pointer-events: none;
+}
+
+.grid {
+  position: fixed; inset: 0; z-index: -97;
+  background-image: 
+    linear-gradient(rgba(100,100,140,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100,100,140,0.03) 1px, transparent 1px);
+  background-size: 80px 80px; pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STATUS BAR
+   ═══════════════════════════════════════════════════════════════ */
+
+.status-bar {
+  position: fixed; top: 0; left: 0; right: 0; height: 28px;
+  background: rgba(6, 6, 20, 0.4); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--space-lg); font-size: 11px; color: var(--text-muted); z-index: 90;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.status-bar.hidden { opacity: 0; transform: translateY(-100%); }
+.status-left, .status-right { display: flex; align-items: center; gap: var(--space-md); }
+.status-item { display: flex; align-items: center; gap: var(--space-xs); }
+.status-icon { width: 12px; height: 12px; }
+
+/* Color-coded status icons */
+.status-battery-full { color: var(--neon-mint); }
+.status-battery-low { color: var(--solar-amber); animation: pulse-warning 2s infinite; }
+.status-battery-critical { color: var(--error); animation: pulse-urgent 1s infinite; }
+.status-wifi { color: var(--plasma-cyan); }
+.status-bluetooth { color: var(--nebula-violet); }
+.status-notifications { color: var(--solar-amber); }
+.status-dnd { color: var(--text-muted); }
+
+@keyframes pulse-warning { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+@keyframes pulse-urgent { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+/* ═══════════════════════════════════════════════════════════════
+   GLASS RAIL — Colorful per-app indicators
+   ═══════════════════════════════════════════════════════════════ */
+
+.glass-rail {
+  position: fixed; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 64px; height: calc(100% - 48px); max-height: 720px;
+  background: rgba(10, 10, 30, 0.55);
+  backdrop-filter: blur(40px) saturate(1.2);
+  -webkit-backdrop-filter: blur(40px) saturate(1.2);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(123, 97, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+  display: flex; flex-direction: column; align-items: center;
+  padding: var(--space-md) 0; z-index: 50;
+  transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  overflow: hidden;
+}
+.glass-rail:hover {
+  width: 200px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 0 40px var(--glow-violet), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+.rail-section { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); }
+.rail-section.top { margin-bottom: auto; }
+.rail-section.middle { margin: auto 0; }
+.rail-section.bottom { margin-top: auto; }
+
+.rail-item {
+  width: 48px; height: 48px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; position: relative;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.rail-item:hover { background: rgba(255, 255, 255, 0.08); transform: scale(1.1); }
+.rail-item.active { background: rgba(123, 97, 255, 0.1); }
+
+/* Per-app color indicators */
+.rail-item.active.system .rail-indicator { background: var(--plasma-cyan); box-shadow: 0 0 8px var(--plasma-cyan); }
+.rail-item.active.files .rail-indicator { background: var(--sapphire-azure); box-shadow: 0 0 8px var(--sapphire-azure); }
+.rail-item.active.browser .rail-indicator { background: var(--nebula-violet); box-shadow: 0 0 8px var(--nebula-violet); }
+.rail-item.active.terminal .rail-indicator { background: var(--neon-mint); box-shadow: 0 0 8px var(--neon-mint); }
+.rail-item.active.editor .rail-indicator { background: var(--hot-magenta); box-shadow: 0 0 8px var(--hot-magenta); }
+.rail-item.active.music .rail-indicator { background: var(--hot-magenta); box-shadow: 0 0 8px var(--hot-magenta); }
+.rail-item.active.photos .rail-indicator { background: var(--hot-magenta); box-shadow: 0 0 8px var(--hot-magenta); }
+
+.rail-indicator {
+  position: absolute; left: 2px; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 24px; border-radius: 2px; background: var(--nebula-violet);
+  box-shadow: 0 0 8px var(--nebula-violet); animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+.rail-icon { width: 24px; height: 24px; stroke: var(--text-secondary); stroke-width: 1.5; fill: none; transition: all 0.3s ease; }
+.rail-item:hover .rail-icon { stroke: var(--plasma-cyan); filter: drop-shadow(0 0 6px rgba(0,229,255,0.3)); }
+.rail-item.active .rail-icon { stroke: var(--nebula-violet); filter: drop-shadow(0 0 8px rgba(123,97,255,0.5)); }
+
+.rail-label {
+  position: absolute; left: 56px; font-size: 13px; font-weight: 500;
+  color: var(--text-secondary); white-space: nowrap;
+  opacity: 0; transform: translateX(-10px); transition: all 0.25s ease 0.1s; pointer-events: none;
+}
+.glass-rail:hover .rail-label { opacity: 1; transform: translateX(0); }
+
+.rail-divider { width: 32px; height: 1px; background: rgba(255,255,255,0.06); margin: var(--space-sm) 0; }
+
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--neon-mint);
+  box-shadow: 0 0 6px rgba(0,245,160,0.5); animation: pulse-dot 3s ease-in-out infinite;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   COMMAND BAR — Multi-state colors
+   ═══════════════════════════════════════════════════════════════ */
+
+.command-bar {
+  position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
+  width: 400px; height: 48px;
+  background: rgba(18, 18, 44, 0.85);
+  backdrop-filter: blur(24px) saturate(1.2);
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 20px rgba(0,229,255,0.05), inset 0 1px 0 rgba(255,255,255,0.05);
+  display: flex; align-items: center; gap: var(--space-md);
+  padding: 0 var(--space-lg); z-index: 60;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: text;
+}
+.command-bar:hover {
+  width: 440px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35), 0 0 30px rgba(0,229,255,0.1), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.command-bar.active {
+  width: 600px; border-color: rgba(0, 229, 255, 0.2);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 0 40px rgba(0,229,255,0.15), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.command-bar.voice {
+  width: 440px; border-color: rgba(255, 159, 28, 0.3);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35), 0 0 30px rgba(255,159,28,0.15), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.command-bar.thinking {
+  width: 440px; border-color: rgba(123, 97, 255, 0.25);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35), 0 0 30px rgba(123,97,255,0.15), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.command-bar.error {
+  width: 440px; border-color: rgba(255, 51, 102, 0.3);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35), 0 0 30px rgba(255,51,102,0.15), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+.cmd-orb {
+  width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+.cmd-orb.idle {
+  background: radial-gradient(circle, var(--plasma-cyan) 0%, rgba(0,229,255,0.3) 50%, transparent 70%);
+  box-shadow: 0 0 12px rgba(0,229,255,0.4); animation: orb-pulse-cyan 3s ease-in-out infinite;
+}
+.cmd-orb.voice {
+  background: radial-gradient(circle, var(--solar-amber) 0%, rgba(255,159,28,0.3) 50%, transparent 70%);
+  box-shadow: 0 0 12px rgba(255,159,28,0.4); animation: orb-pulse-amber 1.5s ease-in-out infinite;
+}
+.cmd-orb.thinking {
+  background: radial-gradient(circle, var(--nebula-violet) 0%, rgba(123,97,255,0.3) 50%, transparent 70%);
+  box-shadow: 0 0 12px rgba(123,97,255,0.4); animation: orb-pulse-violet 1s ease-in-out infinite;
+}
+.cmd-orb.error {
+  background: radial-gradient(circle, var(--error) 0%, rgba(255,51,102,0.3) 50%, transparent 70%);
+  box-shadow: 0 0 12px rgba(255,51,102,0.4); animation: orb-pulse-rose 0.8s ease-in-out infinite;
+}
+
+@keyframes orb-pulse-cyan { 0%,100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes orb-pulse-amber { 0%,100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.2); opacity: 1; } }
+@keyframes orb-pulse-violet { 0%,100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(1.25); opacity: 1; } }
+@keyframes orb-pulse-rose { 0%,100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.15); opacity: 1; } }
+
+.cmd-placeholder { font-size: 14px; color: var(--text-muted); flex: 1; animation: placeholder-fade 3s ease-in-out infinite; }
+.cmd-shortcut { font-size: 11px; color: var(--text-muted); padding: 2px 8px; border-radius: 4px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); font-family: 'SF Mono', monospace; }
+.cmd-waveform { display: none; flex: 1; align-items: center; gap: 2px; height: 20px; }
+.cmd-waveform.active { display: flex; }
+.wave-bar { width: 3px; border-radius: 2px; background: var(--solar-amber); animation: waveform 0.5s ease-in-out infinite; }
+.wave-bar:nth-child(1) { height: 8px; animation-delay: 0s; }
+.wave-bar:nth-child(2) { height: 14px; animation-delay: 0.1s; }
+.wave-bar:nth-child(3) { height: 18px; animation-delay: 0.2s; }
+.wave-bar:nth-child(4) { height: 12px; animation-delay: 0.3s; }
+.wave-bar:nth-child(5) { height: 16px; animation-delay: 0.4s; }
+.wave-bar:nth-child(6) { height: 10px; animation-delay: 0.15s; }
+.wave-bar:nth-child(7) { height: 20px; animation-delay: 0.25s; }
+.wave-bar:nth-child(8) { height: 6px; animation-delay: 0.35s; }
+
+@keyframes waveform { 0%,100% { transform: scaleY(0.6); opacity: 0.6; } 50% { transform: scaleY(1); opacity: 1; } }
+@keyframes placeholder-fade { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+/* ═══════════════════════════════════════════════════════════════
+   COMPANION ORB — Multi-color states
+   ═══════════════════════════════════════════════════════════════ */
+
+.companion-orb {
+  position: fixed; bottom: 100px; right: 100px; width: 48px; height: 48px;
+  z-index: 70; cursor: pointer; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.companion-orb:hover { transform: scale(1.2); }
+
+.orb-ring {
+  position: absolute; inset: -8px; border-radius: 50%; border: 1px solid rgba(123,97,255,0.2);
+  animation: orb-ring 4s ease-in-out infinite;
+}
+.orb-core {
+  width: 100%; height: 100%; border-radius: 50%; position: relative;
+  box-shadow: inset 0 -2px 4px rgba(0,0,0,0.2);
+  transition: all 0.5s ease;
+}
+
+/* Orb States */
+.orb-core.idle {
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8) 0%, var(--nebula-violet) 30%, rgba(123,97,255,0.3) 60%, transparent 80%);
+  box-shadow: 0 0 20px rgba(123,97,255,0.4), 0 0 60px rgba(123,97,255,0.2);
+  animation: orb-idle 4s ease-in-out infinite;
+}
+.orb-core.listening {
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, var(--solar-amber) 30%, rgba(255,159,28,0.3) 60%, transparent 80%);
+  box-shadow: 0 0 30px rgba(255,159,28,0.5), 0 0 80px rgba(255,159,28,0.3);
+  animation: orb-listening 1s ease-in-out infinite;
+}
+.orb-core.thinking {
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8) 0%, var(--nebula-violet) 30%, rgba(123,97,255,0.3) 60%, transparent 80%);
+  box-shadow: 0 0 25px rgba(123,97,255,0.5), 0 0 70px rgba(123,97,255,0.3);
+  animation: orb-thinking 0.8s ease-in-out infinite;
+}
+.orb-core.acting {
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, var(--neon-mint) 30%, rgba(0,245,160,0.3) 60%, transparent 80%);
+  box-shadow: 0 0 30px rgba(0,245,160,0.5), 0 0 80px rgba(0,245,160,0.3);
+  animation: orb-acting 0.6s ease-in-out infinite;
+}
+.orb-core.speaking {
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, var(--plasma-cyan) 30%, rgba(0,229,255,0.4) 60%, transparent 80%);
+  box-shadow: 0 0 40px rgba(0,229,255,0.6), 0 0 100px rgba(0,229,255,0.4);
+  animation: orb-speaking 0.5s ease-in-out infinite;
+}
+.orb-core.warning {
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, var(--warning) 30%, rgba(255,184,0,0.3) 60%, transparent 80%);
+  box-shadow: 0 0 30px rgba(255,184,0,0.5), 0 0 80px rgba(255,184,0,0.3);
+  animation: orb-warning 0.7s ease-in-out infinite;
+}
+.orb-core.error {
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, var(--error) 30%, rgba(255,51,102,0.3) 60%, transparent 80%);
+  box-shadow: 0 0 35px rgba(255,51,102,0.6), 0 0 90px rgba(255,51,102,0.3);
+  animation: orb-error 0.5s ease-in-out infinite;
+}
+
+@keyframes orb-idle { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes orb-listening { 0%,100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.2); opacity: 1; } }
+@keyframes orb-thinking { 0%,100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes orb-acting { 0%,100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.1); opacity: 1; } }
+@keyframes orb-speaking { 0%,100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes orb-warning { 0%,100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes orb-error { 0%,100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.2); opacity: 1; } }
+@keyframes orb-ring { 0%,100% { transform: scale(1); opacity: 0.3; } 50% { transform: scale(1.15); opacity: 0.1; } }
+
+/* Orb state label */
+.orb-state-label {
+  position: absolute; bottom: -28px; left: 50%; transform: translateX(-50%);
+  font-size: 11px; font-weight: 500; color: var(--text-secondary); white-space: nowrap;
+  opacity: 0; transition: opacity 0.3s ease;
+}
+.companion-orb:hover .orb-state-label { opacity: 1; }
+
+/* ═══════════════════════════════════════════════════════════════
+   FLOATING WINDOWS — Colorful app identities
+   ═══════════════════════════════════════════════════════════════ */
+
+.window {
+  position: fixed; background: rgba(18, 18, 44, 0.88);
+  backdrop-filter: blur(28px) saturate(1.1); -webkit-backdrop-filter: blur(28px) saturate(1.1);
+  border-radius: var(--radius-lg); border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.35), 0 0 0 1px rgba(0,210,255,0.05);
+  overflow: hidden; transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1); z-index: 10;
+}
+
+/* Per-app color identities */
+.window.system { --app-accent: var(--plasma-cyan); --app-glow: rgba(0,229,255,0.15); }
+.window.terminal { --app-accent: var(--neon-mint); --app-glow: rgba(0,245,160,0.15); }
+.window.files { --app-accent: var(--sapphire-azure); --app-glow: rgba(41,121,255,0.15); }
+.window.browser { --app-accent: var(--nebula-violet); --app-glow: rgba(123,97,255,0.15); }
+.window.media { --app-accent: var(--hot-magenta); --app-glow: rgba(255,77,158,0.15); }
+.window.productivity { --app-accent: var(--solar-amber); --app-glow: rgba(255,159,28,0.15); }
+.window.communication { --app-accent: #FF6B4A; --app-glow: rgba(255,107,74,0.15); }
+
+.window:hover {
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px var(--app-glow), 0 0 30px var(--app-glow);
+  transform: translateY(-2px) scale(1.005);
+}
+.window.active {
+  box-shadow: 0 24px 72px rgba(0,0,0,0.45), 0 0 0 1px var(--app-accent), 0 0 40px var(--app-glow);
+  z-index: 20;
+}
+
+.window-chrome { height: 32px; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-md); cursor: grab; position: relative; }
+.window-chrome:active { cursor: grabbing; }
+.window-title { font-size: 13px; font-weight: 500; color: var(--text-secondary); opacity: 0; transition: opacity 0.2s ease; }
+.window:hover .window-title { opacity: 1; }
+.window-controls { display: flex; gap: 6px; opacity: 0; transition: opacity 0.2s ease; }
+.window:hover .window-controls { opacity: 1; }
+.win-btn { width: 12px; height: 12px; border-radius: 50%; cursor: pointer; transition: all 0.2s ease; }
+.win-btn:hover { transform: scale(1.2); }
+.win-close { background: var(--error); box-shadow: 0 0 6px rgba(255,51,102,0.4); }
+.win-min { background: var(--warning); box-shadow: 0 0 6px rgba(255,184,0,0.4); }
+.win-max { background: var(--neon-mint); box-shadow: 0 0 6px rgba(0,245,160,0.4); }
+
+.window-content { padding: 0 var(--space-md) var(--space-md); height: calc(100% - 32px); overflow: auto; }
+
+/* Terminal window */
+.terminal { width: 640px; height: 400px; top: 50%; left: 55%; transform: translate(-50%, -50%); }
+.terminal-content {
+  background: rgba(6, 6, 20, 0.6); border-radius: var(--radius-md); padding: var(--space-md);
+  font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; line-height: 1.6;
+  height: calc(100% - 32px); overflow: auto; color: var(--text-secondary);
+}
+.terminal-prompt { color: var(--neon-mint); }
+.terminal-user { color: var(--nebula-violet); }
+.terminal-host { color: var(--sapphire-azure); }
+.terminal-path { color: var(--plasma-cyan); }
+.terminal-cursor { display: inline-block; width: 8px; height: 18px; background: var(--plasma-cyan); vertical-align: middle; animation: cursor-blink 1s step-end infinite; }
+.terminal-keyword { color: var(--nebula-violet); }
+.terminal-string { color: var(--neon-mint); }
+.terminal-number { color: var(--solar-amber); }
+.terminal-comment { color: var(--text-muted); }
+.terminal-function { color: var(--plasma-cyan); }
+@keyframes cursor-blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* File manager window */
+.file-manager { width: 520px; height: 360px; top: 30%; left: 45%; transform: translate(-50%, -50%); }
+.fm-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-sm); padding: var(--space-sm); }
+.fm-item {
+  aspect-ratio: 1; border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.03);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-xs);
+  cursor: pointer; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); border: 1px solid rgba(255,255,255,0.04);
+}
+.fm-item:hover { background: rgba(255, 255, 255, 0.08); transform: translateY(-4px) scale(1.05); box-shadow: 0 8px 24px rgba(0,0,0,0.2); border-color: var(--app-accent); }
+
+.fm-icon { width: 32px; height: 32px; stroke: var(--text-secondary); stroke-width: 1.5; fill: none; transition: stroke 0.3s ease; }
+.fm-item:hover .fm-icon { stroke: var(--app-accent); }
+.fm-label { font-size: 11px; color: var(--text-muted); }
+
+/* Color-coded file types */
+.fm-type-folder .fm-icon { stroke: var(--solar-amber); }
+.fm-type-image .fm-icon { stroke: var(--hot-magenta); }
+.fm-type-video .fm-icon { stroke: #FF6B4A; }
+.fm-type-audio .fm-icon { stroke: var(--plasma-cyan); }
+.fm-type-code .fm-icon { stroke: var(--neon-mint); }
+.fm-type-text .fm-icon { stroke: var(--sapphire-azure); }
+.fm-type-archive .fm-icon { stroke: var(--nebula-violet); }
+
+/* ═══════════════════════════════════════════════════════════════
+   NOTIFICATIONS — Color by urgency
+   ═══════════════════════════════════════════════════════════════ */
+
+.notification {
+  position: fixed; top: 20px; right: 20px; width: 320px; padding: var(--space-md);
+  background: rgba(18, 18, 44, 0.92); backdrop-filter: blur(24px) saturate(1.1);
+  border-radius: var(--radius-md); z-index: 80;
+  animation: whisper-in 0.5s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+.notification.normal { border: 1px solid rgba(123, 97, 255, 0.15); box-shadow: 0 16px 48px rgba(0,0,0,0.3), 0 0 20px rgba(123,97,255,0.08); }
+.notification.high { border: 1px solid rgba(255, 159, 28, 0.25); box-shadow: 0 16px 48px rgba(0,0,0,0.3), 0 0 20px rgba(255,159,28,0.1); }
+.notification.critical { border: 1px solid rgba(255, 51, 102, 0.40); box-shadow: 0 16px 48px rgba(0,0,0,0.3), 0 0 30px rgba(255,51,102,0.15); }
+.notification.success { border: 1px solid rgba(0, 245, 160, 0.20); box-shadow: 0 16px 48px rgba(0,0,0,0.3), 0 0 20px rgba(0,245,160,0.1); }
+
+@keyframes whisper-in {
+  from { opacity: 0; transform: translateX(40px) scale(0.95); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.notif-header { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.notif-icon { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-inverse); font-weight: 600; }
+.notif-icon.normal { background: var(--nebula-violet); box-shadow: 0 0 10px rgba(123,97,255,0.4); }
+.notif-icon.high { background: var(--solar-amber); box-shadow: 0 0 10px rgba(255,159,28,0.4); }
+.notif-icon.critical { background: var(--error); box-shadow: 0 0 10px rgba(255,51,102,0.4); }
+.notif-icon.success { background: var(--neon-mint); box-shadow: 0 0 10px rgba(0,245,160,0.4); }
+.notif-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.notif-body { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+.notif-actions { display: flex; gap: var(--space-sm); margin-top: var(--space-sm); }
+.notif-btn { padding: 6px 12px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: 1px solid rgba(255,255,255,0.06); }
+.notif-btn:hover { background: rgba(0,229,255,0.1); color: var(--plasma-cyan); border-color: rgba(0,229,255,0.2); }
+
+/* ═══════════════════════════════════════════════════════════════
+   WIDGETS — Colorful bento grid
+   ═══════════════════════════════════════════════════════════════ */
+
+.widget-grid {
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
+  display: grid; grid-template-columns: repeat(6, 120px); gap: var(--space-sm); z-index: 5;
+}
+
+.widget {
+  background: rgba(18, 18, 44, 0.7); backdrop-filter: blur(16px); border-radius: var(--radius-md);
+  border: 1px solid rgba(255,255,255,0.05); padding: var(--space-md);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-xs);
+  cursor: pointer; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+.widget:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 8px 32px rgba(0,0,0,0.3); border-color: var(--widget-accent); }
+
+.widget-icon { width: 24px; height: 24px; stroke: var(--text-secondary); stroke-width: 1.5; fill: none; }
+.widget-value { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+.widget-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Per-widget accent colors */
+.widget-clock { --widget-accent: rgba(0,229,255,0.3); }
+.widget-clock .widget-icon { stroke: var(--plasma-cyan); }
+.widget-clock:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 20px rgba(0,229,255,0.1); }
+
+.widget-weather { --widget-accent: rgba(255,159,28,0.3); }
+.widget-weather .widget-icon { stroke: var(--solar-amber); }
+.widget-weather:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 20px rgba(255,159,28,0.1); }
+
+.widget-calendar { --widget-accent: rgba(123,97,255,0.3); }
+.widget-calendar .widget-icon { stroke: var(--nebula-violet); }
+.widget-calendar:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 20px rgba(123,97,255,0.1); }
+
+.widget-music { --widget-accent: rgba(255,77,158,0.3); }
+.widget-music .widget-icon { stroke: var(--hot-magenta); }
+.widget-music:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 20px rgba(255,77,158,0.1); }
+
+.widget-system { --widget-accent: rgba(0,245,160,0.3); }
+.widget-system .widget-icon { stroke: var(--neon-mint); }
+.widget-system:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 20px rgba(0,245,160,0.1); }
+
+.widget-battery { --widget-accent: rgba(0,245,160,0.3); }
+.widget-battery .widget-icon { stroke: var(--neon-mint); }
+.widget-battery:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 20px rgba(0,245,160,0.1); }
+
+/* ═══════════════════════════════════════════════════════════════
+   INTENT CARD
+   ═══════════════════════════════════════════════════════════════ */
+
+.intent-card {
+  position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%);
+  width: 400px; padding: var(--space-lg); background: rgba(18, 18, 44, 0.95);
+  backdrop-filter: blur(32px); border-radius: var(--radius-lg);
+  border: 1px solid rgba(123, 97, 255, 0.15);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 0 40px rgba(123,97,255,0.08);
+  z-index: 75; animation: intent-in 0.4s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+@keyframes intent-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+.intent-header { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.intent-orb { width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle, var(--nebula-violet) 0%, transparent 70%); box-shadow: 0 0 16px rgba(123,97,255,0.4); animation: orb-thinking 1s ease-in-out infinite; }
+.intent-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.intent-body { font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-md); }
+.intent-actions { display: flex; gap: var(--space-sm); }
+.intent-btn { flex: 1; padding: 10px; border-radius: var(--radius-md); font-size: 13px; font-weight: 500; cursor: pointer; text-align: center; transition: all 0.2s ease; }
+.intent-btn.primary { background: rgba(123, 97, 255, 0.15); color: var(--nebula-violet); border: 1px solid rgba(123,97,255,0.2); }
+.intent-btn.primary:hover { background: rgba(123, 97, 255, 0.25); }
+.intent-btn.secondary { background: rgba(255,255,255,0.05); color: var(--text-secondary); border: 1px solid rgba(255,255,255,0.08); }
+.intent-btn.secondary:hover { background: rgba(255,255,255,0.08); }
+
+/* ═══════════════════════════════════════════════════════════════
+   SCROLLBAR
+   ═══════════════════════════════════════════════════════════════ */
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1024px) {
+  .glass-rail { width: 56px; height: 56px; top: auto; bottom: 20px; left: 50%; transform: translateX(-50%); flex-direction: row; }
+  .glass-rail:hover { width: 300px; }
+  .rail-section { flex-direction: row; }
+  .rail-divider { display: none; }
+  .terminal { width: 90vw; height: 50vh; }
+  .file-manager { width: 80vw; height: 40vh; }
+  .widget-grid { grid-template-columns: repeat(3, 100px); }
+  .companion-orb { bottom: 80px; right: 20px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     BACKGROUND — 6 Colorful Flowing Ribbons
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="background">
+  <div class="ribbon ribbon-1"></div>
+  <div class="ribbon ribbon-2"></div>
+  <div class="ribbon ribbon-3"></div>
+  <div class="ribbon ribbon-4"></div>
+  <div class="ribbon ribbon-5"></div>
+  <div class="ribbon ribbon-6"></div>
+</div>
+<div class="noise"></div>
+<div class="vignette"></div>
+<div class="grid"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STATUS BAR — Color-coded status icons
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="status-bar" id="statusBar">
+  <div class="status-left">
+    <div class="status-item">
+      <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+      <span>Sun 4:16 PM</span>
+    </div>
+  </div>
+  <div class="status-right">
+    <div class="status-item status-bluetooth">
+      <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5l11 11M18 8a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V8z"/></svg>
+    </div>
+    <div class="status-item status-wifi">
+      <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+    </div>
+    <div class="status-item status-battery-full">
+      <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      <span>100%</span>
+    </div>
+    <div class="status-item status-notifications">
+      <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     GLASS RAIL — Colorful per-app indicators
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="glass-rail">
+  <div class="rail-section top">
+    <div class="rail-item active system" title="Home">
+      <div class="rail-indicator"></div>
+      <svg class="rail-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="rail-label">Home</span>
+    </div>
+    <div class="rail-item" title="Files">
+      <svg class="rail-icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span class="rail-label">Files</span>
+    </div>
+    <div class="rail-item" title="Browser">
+      <svg class="rail-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span class="rail-label">Browser</span>
+    </div>
+  </div>
+  <div class="rail-divider"></div>
+  <div class="rail-section middle">
+    <div class="rail-item active terminal" title="Terminal">
+      <div class="rail-indicator"></div>
+      <svg class="rail-icon" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      <span class="rail-label">Terminal</span>
+    </div>
+    <div class="rail-item" title="Editor">
+      <svg class="rail-icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <span class="rail-label">Editor</span>
+    </div>
+    <div class="rail-item" title="Music">
+      <svg class="rail-icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span class="rail-label">Music</span>
+    </div>
+    <div class="rail-item" title="Photos">
+      <svg class="rail-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span class="rail-label">Photos</span>
+    </div>
+  </div>
+  <div class="rail-divider"></div>
+  <div class="rail-section bottom">
+    <div class="rail-item" title="Settings">
+      <svg class="rail-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="rail-label">Settings</span>
+    </div>
+    <div class="status-dot"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     WIDGETS — Colorful bento grid (6 widgets)
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="widget-grid">
+  <div class="widget widget-clock">
+    <svg class="widget-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <div class="widget-value">4:16</div>
+    <div class="widget-label">Local Time</div>
+  </div>
+  <div class="widget widget-weather">
+    <svg class="widget-icon" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+    <div class="widget-value">72°F</div>
+    <div class="widget-label">Weather</div>
+  </div>
+  <div class="widget widget-calendar">
+    <svg class="widget-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <div class="widget-value">3</div>
+    <div class="widget-label">Events</div>
+  </div>
+  <div class="widget widget-music">
+    <svg class="widget-icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    <div class="widget-value">▶</div>
+    <div class="widget-label">Music</div>
+  </div>
+  <div class="widget widget-system">
+    <svg class="widget-icon" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    <div class="widget-value">42%</div>
+    <div class="widget-label">CPU</div>
+  </div>
+  <div class="widget widget-battery">
+    <svg class="widget-icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+    <div class="widget-value">100%</div>
+    <div class="widget-label">Battery</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TERMINAL WINDOW — Colorful syntax
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="window terminal system" id="terminalWindow">
+  <div class="window-chrome">
+    <div class="window-title">Terminal</div>
+    <div class="window-controls">
+      <div class="win-btn win-close" onclick="closeWindow('terminalWindow')"></div>
+      <div class="win-btn win-min" onclick="minimizeWindow('terminalWindow')"></div>
+      <div class="win-btn win-max" onclick="maximizeWindow('terminalWindow')"></div>
+    </div>
+  </div>
+  <div class="window-content">
+    <div class="terminal-content">
+      <div><span class="terminal-prompt">$</span> <span class="terminal-user">aura</span><span class="terminal-host">@nebula</span>:<span class="terminal-path">~</span>$ <span style="color:var(--text-secondary)">cargo build --workspace</span></div>
+      <div style="color:var(--text-muted)">   <span class="terminal-keyword">Compiling</span> aura-shell v0.2.0</div>
+      <div style="color:var(--text-muted)">   <span class="terminal-keyword">Compiling</span> aura-companion v0.2.0</div>
+      <div style="color:var(--text-muted)">   <span class="terminal-keyword">Compiling</span> aura-semantic-fs v0.2.0</div>
+      <div style="color:var(--neon-mint)">    <span class="terminal-keyword">Finished</span> dev [unoptimized] target(s) in <span class="terminal-number">14.32s</span></div>
+      <div style="margin-top:8px"><span class="terminal-prompt">$</span> <span class="terminal-user">aura</span><span class="terminal-host">@nebula</span>:<span class="terminal-path">~</span>$ <span class="terminal-function">echo</span> <span class="terminal-string">"Hello, Chromatic OS!"</span></div>
+      <div style="color:var(--text-secondary)">Hello, Chromatic OS!</div>
+      <div style="margin-top:8px"><span class="terminal-prompt">$</span> <span class="terminal-user">aura</span><span class="terminal-host">@nebula</span>:<span class="terminal-path">~</span>$ <span class="terminal-cursor"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     FILE MANAGER WINDOW — Colorful file types
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="window file-manager files" id="fileWindow">
+  <div class="window-chrome">
+    <div class="window-title">Files</div>
+    <div class="window-controls">
+      <div class="win-btn win-close" onclick="closeWindow('fileWindow')"></div>
+      <div class="win-btn win-min" onclick="minimizeWindow('fileWindow')"></div>
+      <div class="win-btn win-max" onclick="maximizeWindow('fileWindow')"></div>
+    </div>
+  </div>
+  <div class="window-content">
+    <div class="fm-grid">
+      <div class="fm-item fm-type-folder">
+        <svg class="fm-icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <div class="fm-label">Documents</div>
+      </div>
+      <div class="fm-item fm-type-image">
+        <svg class="fm-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <div class="fm-label">Photos</div>
+      </div>
+      <div class="fm-item fm-type-audio">
+        <svg class="fm-icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <div class="fm-label">Music</div>
+      </div>
+      <div class="fm-item fm-type-code">
+        <svg class="fm-icon" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <div class="fm-label">Projects</div>
+      </div>
+      <div class="fm-item fm-type-archive">
+        <svg class="fm-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+        <div class="fm-label">Downloads</div>
+      </div>
+      <div class="fm-item fm-type-text">
+        <svg class="fm-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <div class="fm-label">Notes</div>
+      </div>
+      <div class="fm-item fm-type-folder">
+        <svg class="fm-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <div class="fm-label">Desktop</div>
+      </div>
+      <div class="fm-item fm-type-code">
+        <svg class="fm-icon" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        <div class="fm-label">Apps</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     NOTIFICATIONS — Color by urgency
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="notification success" id="notification">
+  <div class="notif-header">
+    <div class="notif-icon success">✓</div>
+    <div class="notif-title">AuraOS Build Complete</div>
+  </div>
+  <div class="notif-body">All 63 crates compiled successfully. 84 tests passing. Ready to ship.</div>
+  <div class="notif-actions">
+    <div class="notif-btn">View Log</div>
+    <div class="notif-btn">Dismiss</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     INTENT CARD
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="intent-card" id="intentCard">
+  <div class="intent-header">
+    <div class="intent-orb"></div>
+    <div class="intent-title">I understood: "Open my photos from Japan"</div>
+  </div>
+  <div class="intent-body">I found 47 photos from your Japan trip (March 2026). Should I open the gallery or create a slideshow?</div>
+  <div class="intent-actions">
+    <div class="intent-btn primary">Open Gallery</div>
+    <div class="intent-btn primary">Create Slideshow</div>
+    <div class="intent-btn secondary">Cancel</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     COMMAND BAR — Multi-state
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="command-bar" id="commandBar">
+  <div class="cmd-orb idle" id="cmdOrb"></div>
+  <div class="cmd-placeholder" id="cmdPlaceholder">Ask Aura or type a command...</div>
+  <div class="cmd-waveform" id="cmdWaveform">
+    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+    <div class="wave-bar"></div><div class="wave-bar"></div>
+  </div>
+  <div class="cmd-shortcut">⌘</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     COMPANION ORB — Multi-state, clickable
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="companion-orb" id="companionOrb" onclick="cycleCompanionState()">
+  <div class="orb-ring"></div>
+  <div class="orb-core idle" id="orbCore"></div>
+  <div class="orb-state-label" id="orbStateLabel">Idle</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// COMPANION ORB STATE MACHINE — 8 states, 6 colors
+// ═══════════════════════════════════════════════════════════════
+
+const orbStates = [
+  { name: 'Idle', class: 'idle', color: '#7B61FF', label: 'Idle' },
+  { name: 'Listening', class: 'listening', color: '#FF9F1C', label: 'Listening' },
+  { name: 'Thinking', class: 'thinking', color: '#7B61FF', label: 'Thinking' },
+  { name: 'Acting', class: 'acting', color: '#00F5A0', label: 'Acting' },
+  { name: 'Speaking', class: 'speaking', color: '#00E5FF', label: 'Speaking' },
+  { name: 'Warning', class: 'warning', color: '#FFB800', label: 'Warning' },
+  { name: 'Error', class: 'error', color: '#FF3366', label: 'Error' },
+  { name: 'Sleep', class: 'sleep', color: '#5A5A78', label: 'Sleep' },
+];
+let currentOrbState = 0;
+
+function cycleCompanionState() {
+  currentOrbState = (currentOrbState + 1) % orbStates.length;
+  const state = orbStates[currentOrbState];
+  const orbCore = document.getElementById('orbCore');
+  const orbLabel = document.getElementById('orbStateLabel');
+  
+  // Remove all state classes
+  orbStates.forEach(s => orbCore.classList.remove(s.class));
+  // Add new state class
+  orbCore.classList.add(state.class);
+  orbLabel.textContent = state.label;
+  
+  // Sync command bar orb
+  const cmdOrb = document.getElementById('cmdOrb');
+  cmdOrb.className = 'cmd-orb ' + state.class;
+  
+  // Update command bar style based on state
+  const cmdBar = document.getElementById('commandBar');
+  cmdBar.className = 'command-bar ' + state.class;
+  
+  // Update placeholder text
+  const placeholder = document.getElementById('cmdPlaceholder');
+  if (state.name === 'Listening') {
+    placeholder.textContent = 'Listening...';
+  } else if (state.name === 'Thinking') {
+    placeholder.textContent = 'Thinking...';
+  } else if (state.name === 'Acting') {
+    placeholder.textContent = 'Working...';
+  } else if (state.name === 'Speaking') {
+    placeholder.textContent = 'Speaking...';
+  } else if (state.name === 'Error') {
+    placeholder.textContent = 'Error occurred';
+  } else if (state.name === 'Sleep') {
+    placeholder.textContent = 'Aura is sleeping...';
+  } else {
+    placeholder.textContent = 'Ask Aura or type a command...';
+  }
+  
+  // Show waveform for listening/speaking
+  const waveform = document.getElementById('cmdWaveform');
+  if (state.name === 'Listening' || state.name === 'Speaking') {
+    waveform.classList.add('active');
+    placeholder.style.display = 'none';
+  } else {
+    waveform.classList.remove('active');
+    placeholder.style.display = 'block';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// WINDOW MANAGEMENT
+// ═══════════════════════════════════════════════════════════════
+
+function closeWindow(id) {
+  const win = document.getElementById(id);
+  win.style.transition = 'all 0.25s cubic-bezier(0.4, 0.0, 1, 1)';
+  win.style.opacity = '0'; win.style.transform = win.style.transform.replace('scale(1)', 'scale(0.95)');
+  setTimeout(() => win.style.display = 'none', 250);
+}
+function minimizeWindow(id) {
+  const win = document.getElementById(id);
+  win.style.transition = 'all 0.4s cubic-bezier(0.23, 1, 0.32, 1)';
+  win.style.transform = 'scale(0.1) translate(-500%, 500%)'; win.style.opacity = '0';
+  setTimeout(() => win.style.display = 'none', 400);
+}
+function maximizeWindow(id) {
+  const win = document.getElementById(id);
+  win.style.transition = 'all 0.4s cubic-bezier(0.23, 1, 0.32, 1)';
+  win.style.width = '100vw'; win.style.height = '100vh'; win.style.top = '0'; win.style.left = '0'; win.style.transform = 'none'; win.style.borderRadius = '0';
+}
+
+// Draggable windows
+let draggedWindow = null, dragOffset = { x: 0, y: 0 };
+document.querySelectorAll('.window').forEach(win => {
+  const chrome = win.querySelector('.window-chrome');
+  if (chrome) {
+    chrome.addEventListener('mousedown', (e) => {
+      draggedWindow = win;
+      const rect = win.getBoundingClientRect();
+      dragOffset.x = e.clientX - rect.left; dragOffset.y = e.clientY - rect.top;
+      win.classList.add('active'); win.style.zIndex = '30';
+    });
+  }
+});
+document.addEventListener('mousemove', (e) => {
+  if (draggedWindow) { draggedWindow.style.left = (e.clientX - dragOffset.x) + 'px'; draggedWindow.style.top = (e.clientY - dragOffset.y) + 'px'; draggedWindow.style.transform = 'none'; }
+});
+document.addEventListener('mouseup', () => {
+  if (draggedWindow) { draggedWindow.classList.remove('active'); draggedWindow.style.zIndex = ''; draggedWindow = null; }
+});
+
+// Command bar interaction
+const commandBar = document.getElementById('commandBar');
+const cmdPlaceholder = document.getElementById('cmdPlaceholder');
+commandBar.addEventListener('click', () => {
+  if (!commandBar.classList.contains('active') && !commandBar.classList.contains('voice') && !commandBar.classList.contains('thinking') && !commandBar.classList.contains('error')) {
+    commandBar.classList.add('active');
+    cmdPlaceholder.textContent = 'Type your command...';
+  }
+});
+document.addEventListener('click', (e) => {
+  if (!commandBar.contains(e.target)) {
+    commandBar.classList.remove('active');
+    if (orbStates[currentOrbState].name === 'Idle') cmdPlaceholder.textContent = 'Ask Aura or type a command...';
+  }
+});
+
+// Auto-dismiss notifications
+setTimeout(() => {
+  const notif = document.getElementById('notification');
+  if (notif) { notif.style.transition = 'all 0.5s ease'; notif.style.opacity = '0'; notif.style.transform = 'translateX(40px)'; setTimeout(() => notif.remove(), 500); }
+}, 8000);
+setTimeout(() => {
+  const intent = document.getElementById('intentCard');
+  if (intent) { intent.style.transition = 'all 0.5s ease'; intent.style.opacity = '0'; intent.style.transform = 'translateX(-50%) translateY(20px)'; setTimeout(() => intent.remove(), 500); }
+}, 12000);
+
+// Status bar auto-hide
+let statusBarTimeout;
+const statusBar = document.getElementById('statusBar');
+document.addEventListener('mousemove', (e) => {
+  if (e.clientY < 40) { statusBar.classList.remove('hidden'); clearTimeout(statusBarTimeout); }
+  else { clearTimeout(statusBarTimeout); statusBarTimeout = setTimeout(() => statusBar.classList.add('hidden'), 3000); }
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Meta' || e.key === 'Control') { commandBar.classList.add('active'); cmdPlaceholder.textContent = 'Type your command...'; }
+  if (e.key === 'Escape') { commandBar.classList.remove('active'); }
+});
+</script>
+</body>
+</html>
